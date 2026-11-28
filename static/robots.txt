@@ -1,4 +1,111 @@
+# Rōmy — getromy.app
+# Search engines and AI assistants are welcome to crawl, index, cite and summarise this site.
+
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+# Search engines
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+# AI search / answer engines (GEO)
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
+
+User-agent: YouBot
+Allow: /
+Disallow: /api/
+Disallow: /keystatic
 
 Sitemap: https://getromy.app/sitemap.xml

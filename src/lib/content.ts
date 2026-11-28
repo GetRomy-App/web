@@ -12,10 +12,30 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** SEO-only <title> override (no brand suffix). Falls back to `title`. */
+	seo_title: string;
+	/** SEO-only meta description. Falls back to `excerpt`. */
+	description: string;
+	/** Target search phrases for this post. */
+	keywords: string[];
+	/** Last substantive update, if different from `date`. */
+	updated: string;
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	wordCount: number;
+}
+
+function seoFields(data: Record<string, unknown>, title: string, excerpt: string) {
+	const kw = data.keywords;
+	return {
+		seo_title: typeof data.seo_title === 'string' && data.seo_title ? data.seo_title : title,
+		description:
+			typeof data.description === 'string' && data.description ? data.description : excerpt,
+		keywords: Array.isArray(kw) ? kw.map(String) : typeof kw === 'string' ? kw.split(',') : [],
+		updated: typeof data.updated === 'string' ? data.updated : ''
+	};
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,13 +55,16 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
+			const title = data.title ?? entry.name;
+			const excerpt = data.excerpt ?? '';
 			posts.push({
 				slug: entry.name,
-				title: data.title ?? entry.name,
+				title,
 				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
+				excerpt,
 				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
+				has_benchmarks: data.has_benchmarks ?? false,
+				...seoFields(data, title, excerpt)
 			});
 		} catch {
 			// skip entries without index.mdoc
@@ -61,16 +84,35 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const transformed = Markdoc.transform(ast);
 		const html = Markdoc.renderers.html(transformed);
 
+		const title = data.title ?? slug;
+		const excerpt = data.excerpt ?? '';
 		return {
 			slug,
-			title: data.title ?? slug,
+			title,
 			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
+			excerpt,
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			...seoFields(data, title, excerpt),
+			content: html,
+			wordCount: markdocSource.split(/\s+/).filter(Boolean).length
 		};
 	} catch {
 		return null;
 	}
+}
+
+/** Raw Markdoc body (frontmatter stripped) — used for llms-full.txt and feeds. */
+export async function getPostSource(slug: string): Promise<string | null> {
+	try {
+		const raw = await fs.readFile(path.join(CONTENT_DIR, slug, 'index.mdoc'), 'utf-8');
+		return matter(raw).content.trim();
+	} catch {
+		return null;
+	}
+}
+
+/** Public URL path for a post (benchmark posts live under /labs). */
+export function postPath(post: Pick<PostMeta, 'slug' | 'has_benchmarks'>): string {
+	return post.has_benchmarks ? `/labs/blog/${post.slug}` : `/blog/${post.slug}`;
 }

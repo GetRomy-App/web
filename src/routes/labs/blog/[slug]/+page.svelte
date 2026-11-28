@@ -5,9 +5,15 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { articleLd, breadcrumbLd, mergeKeywords, TAG_KEYWORDS } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const keywords = $derived(
+		mergeKeywords(data.post.keywords, TAG_KEYWORDS[data.post.tag], ['ai prospect research', 'donor intelligence'])
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +132,36 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.seo_title} — Rōmy Labs"
+	socialTitle={data.post.title}
+	description={data.post.description}
+	path="/labs/blog/{data.post.slug}"
+	type="article"
+	keywords={keywords}
+	publishedTime={data.post.date}
+	modifiedTime={data.post.updated || data.post.date}
+	section={data.post.tag}
+	tags={keywords.slice(0, 6)}
+	jsonLd={[
+		articleLd({
+			type: 'TechArticle',
+			path: `/labs/blog/${data.post.slug}`,
+			headline: data.post.title,
+			description: data.post.description,
+			datePublished: data.post.date,
+			dateModified: data.post.updated || data.post.date,
+			section: data.post.tag,
+			keywords,
+			wordCount: data.post.wordCount
+		}),
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path: `/labs/blog/${data.post.slug}` }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

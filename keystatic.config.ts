@@ -15,6 +15,7 @@ export default config({
 				tag: fields.select({
 					label: 'Tag',
 					options: [
+						{ label: 'Field Notes', value: 'Field Notes' },
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
@@ -22,6 +23,21 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Shown in the browser tab and Google results (≤ 60 chars, no brand suffix). Defaults to Title.'
+				}),
+				description: fields.text({
+					label: 'Meta description',
+					description: 'Google snippet (140–160 chars). Defaults to Excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'SEO keywords',
+					description: 'Search phrases this post targets, primary first.',
+					itemLabel: (props) => props.value
+				}),
+				has_benchmarks: fields.checkbox({ label: 'Has benchmarks (shows on /labs)' }),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

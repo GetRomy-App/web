@@ -9,6 +9,21 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { CORE_KEYWORDS, softwareLd, SITE_URL, ORG_ID, WEBSITE_ID, SOFTWARE_ID } from '$lib/seo';
+
+	const homeLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		'@id': `${SITE_URL}/#webpage`,
+		url: `${SITE_URL}/`,
+		name: 'Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits',
+		isPartOf: { '@id': WEBSITE_ID },
+		about: { '@id': SOFTWARE_ID },
+		publisher: { '@id': ORG_ID },
+		primaryImageOfPage: `${SITE_URL}/og.png`,
+		inLanguage: 'en-US'
+	};
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +56,14 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits"
+	description="AI prospect research and wealth screening for small nonprofits. Find new major donors with wealth indicators, giving history and affinity signals."
+	path="/"
+	keywords={CORE_KEYWORDS}
+	jsonLd={[homeLd, softwareLd()]}
+/>
 
 <Footer bind:footerText />
 
