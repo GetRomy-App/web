@@ -1,30 +1,20 @@
 {
 	"schemaVersion": 2,
-	"generatedAt": "2026-11-28T20:47:26.041Z",
+	"generatedAt": "2026-11-29T01:42:26.807Z",
 	"degradedThresholdMs": 6000,
 	"services": {
 		"app": {
 			"lastCheck": {
-				"t": 1795898846042,
+				"t": 1795916546807,
 				"ok": true,
 				"status": 200,
-				"ms": 2336,
+				"ms": 1320,
 				"error": null,
 				"h": "ok",
 				"err": 0,
 				"errT": 25
 			},
 			"recent": [
-				{
-					"t": 1791267632796,
-					"ok": true,
-					"status": 200,
-					"ms": 1575,
-					"error": null,
-					"h": "ok",
-					"err": 1,
-					"errT": 25
-				},
 				{
 					"t": 1791293460773,
 					"ok": true,
@@ -2414,15 +2404,19 @@
 					"h": "ok",
 					"err": 0,
 					"errT": 25
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"status": 200,
+					"ms": 1320,
+					"error": null,
+					"h": "ok",
+					"err": 0,
+					"errT": 25
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 1,
-					"sumMs": 15663
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -2956,23 +2950,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 5250
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 1320
 				}
 			}
 		},
 		"app:database": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 563,
+				"ms": 26,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 443,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -3326,15 +3320,15 @@
 					"ok": true,
 					"ms": 563,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 26,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 607
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -3868,23 +3862,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 985
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 26
 				}
 			}
 		},
 		"app:cache": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 94,
+				"ms": 38,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 119,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -4238,15 +4232,15 @@
 					"ok": true,
 					"ms": 94,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 38,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 271
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -4780,23 +4774,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 183
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 38
 				}
 			}
 		},
 		"app:ai_gateway": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 297,
+				"ms": 102,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 272,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -5150,15 +5144,15 @@
 					"ok": true,
 					"ms": 297,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 102,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 512
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -5692,23 +5686,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 565
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 102
 				}
 			}
 		},
 		"app:billing": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 238,
+				"ms": 40,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 258,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -6062,15 +6056,15 @@
 					"ok": true,
 					"ms": 238,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 40,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 739
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -6604,23 +6598,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 541
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 40
 				}
 			}
 		},
 		"app:email": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 151,
+				"ms": 66,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 164,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -6974,15 +6968,15 @@
 					"ok": true,
 					"ms": 151,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 66,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 473
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -7516,27 +7510,25 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 333
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 66
 				}
 			}
 		},
 		"web": {
 			"lastCheck": {
-				"t": 1795898849301,
+				"t": 1795916548320,
 				"ok": true,
 				"status": 200,
-				"ms": 439,
+				"ms": 528,
 				"error": null,
 				"h": "ok"
 			},
 			"recent": [
-				{
-					"t": 1791267634501,
-					"ok": true,
-					"status": 200,
-					"ms": 313,
-					"error": null,
-					"h": "ok"
-				},
 				{
 					"t": 1791293461482,
 					"ok": true,
@@ -9448,15 +9440,17 @@
 					"ms": 439,
 					"error": null,
 					"h": "ok"
+				},
+				{
+					"t": 1795916548320,
+					"ok": true,
+					"status": 200,
+					"ms": 528,
+					"error": null,
+					"h": "ok"
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 2144
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -9990,23 +9984,23 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 1161
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 528
 				}
 			}
 		},
 		"web:email": {
 			"lastCheck": {
-				"t": 1795898846041,
+				"t": 1795916546807,
 				"ok": true,
-				"ms": 62,
+				"ms": 66,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1794366591035,
-					"ok": true,
-					"ms": 64,
-					"error": null
-				},
 				{
 					"t": 1794394765212,
 					"ok": true,
@@ -10360,15 +10354,15 @@
 					"ok": true,
 					"ms": 62,
 					"error": null
+				},
+				{
+					"t": 1795916546807,
+					"ok": true,
+					"ms": 66,
+					"error": null
 				}
 			],
 			"daily": {
-				"2026-08-31": {
-					"up": 4,
-					"total": 4,
-					"degraded": 0,
-					"sumMs": 432
-				},
 				"2026-09-01": {
 					"up": 6,
 					"total": 6,
@@ -10902,6 +10896,12 @@
 					"total": 3,
 					"degraded": 0,
 					"sumMs": 185
+				},
+				"2026-11-29": {
+					"up": 1,
+					"total": 1,
+					"degraded": 0,
+					"sumMs": 66
 				}
 			}
 		}
