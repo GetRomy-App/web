@@ -9,6 +9,33 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		CORE_KEYWORDS,
+		DEFAULT_DESCRIPTION,
+		DEFAULT_TITLE,
+		ORGANIZATION_ID,
+		SITE_URL,
+		SOFTWARE_ID,
+		WEBSITE_ID,
+		softwareSchema
+	} from '$lib/seo';
+
+	const homeSchema = [
+		softwareSchema,
+		{
+			'@type': 'WebPage',
+			'@id': `${SITE_URL}/#webpage`,
+			url: `${SITE_URL}/`,
+			name: DEFAULT_TITLE,
+			description: DEFAULT_DESCRIPTION,
+			inLanguage: 'en-US',
+			isPartOf: { '@id': WEBSITE_ID },
+			about: { '@id': SOFTWARE_ID },
+			publisher: { '@id': ORGANIZATION_ID },
+			primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_URL}/og-romy.jpg` }
+		}
+	];
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +68,8 @@
 		);
 	});
 </script>
+
+<Seo path="/" keywords={CORE_KEYWORDS.join(', ')} schema={homeSchema} />
 
 <Footer bind:footerText />
 

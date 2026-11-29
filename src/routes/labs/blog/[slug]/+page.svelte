@@ -5,6 +5,19 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		DEFAULT_OG_IMAGE,
+		ORGANIZATION_ID,
+		SITE_URL,
+		WEBSITE_ID,
+		breadcrumbSchema,
+		metaDescription,
+		plainText,
+		postKeywords,
+		postTitle,
+		withBrand
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
@@ -14,6 +27,44 @@
 	let articleHeader: HTMLElement;
 	let articleBody: HTMLElement;
 	let chartsSection: HTMLElement;
+
+	const postUrl = $derived(`${SITE_URL}/labs/blog/${data.post.slug}`);
+	const seoTitle = $derived(data.post.seo_title ? withBrand(data.post.seo_title) : postTitle(data.post.title, 'Labs'));
+	const seoDescription = $derived(metaDescription(data.post.description ?? data.post.excerpt));
+	const keywordList = $derived(data.post.keywords ?? []);
+	const published = $derived(data.post.date ? new Date(data.post.date).toISOString() : undefined);
+	const modified = $derived(
+		data.post.updated ? new Date(data.post.updated).toISOString() : published
+	);
+
+	const schema = $derived([
+		{
+			'@type': ['TechArticle', 'ScholarlyArticle'],
+			'@id': `${postUrl}#article`,
+			mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+			url: postUrl,
+			headline: data.post.title,
+			description: seoDescription,
+			abstract: plainText(data.post.excerpt),
+			image: [DEFAULT_OG_IMAGE.url],
+			datePublished: published,
+			dateModified: modified,
+			wordCount: data.post.wordCount,
+			timeRequired: `PT${data.post.readingMinutes}M`,
+			articleSection: data.post.tag,
+			keywords: postKeywords(data.post.tag, keywordList),
+			inLanguage: 'en-US',
+			isAccessibleForFree: true,
+			author: { '@id': ORGANIZATION_ID },
+			publisher: { '@id': ORGANIZATION_ID },
+			isPartOf: { '@id': WEBSITE_ID }
+		},
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path: `/labs/blog/${data.post.slug}` }
+		])
+	]);
 
 	function formatDate(dateStr: string): string {
 		if (!dateStr) return '';
@@ -126,18 +177,21 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={seoDescription}
+	path="/labs/blog/{data.post.slug}"
+	type="article"
+	keywords={postKeywords(data.post.tag, keywordList)}
+	article={{
+		publishedTime: published,
+		modifiedTime: modified,
+		section: data.post.tag,
+		tags: [data.post.tag, ...keywordList],
+		author: 'GetRomy LLC'
+	}}
+	{schema}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +219,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={published}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

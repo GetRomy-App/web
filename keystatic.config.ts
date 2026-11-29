@@ -22,6 +22,21 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'SEO title (optional)',
+					description:
+						'Overrides the <title> tag only. Aim for ≤ 65 characters, lead with the search phrase.'
+				}),
+				description: fields.text({
+					label: 'SEO meta description (optional)',
+					description: 'Search-result snippet. ~140–158 characters. Falls back to the excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'SEO keywords (optional)',
+					itemLabel: (props) => props.value
+				}),
+				updated: fields.date({ label: 'Last updated (optional)' }),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),
