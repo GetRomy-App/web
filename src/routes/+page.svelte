@@ -9,6 +9,40 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { CORE_KEYWORDS, graph, softwareLd, breadcrumbLd } from '$lib/seo';
+
+	const title = 'Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits';
+	const description =
+		"Find major donors without enterprise pricing. Rōmy's AI prospect research surfaces wealth indicators, giving history, and affinity signals for small nonprofits.";
+	const keywords = [
+		...CORE_KEYWORDS,
+		'donor discovery platform',
+		'giving history',
+		'donor wealth indicators',
+		'affinity signals',
+		'major donor prospecting',
+		'fundraising intelligence',
+		'nonprofit technology',
+		'DonorSearch alternative',
+		'iWave alternative',
+		'WealthEngine alternative'
+	].join(', ');
+	const jsonLd = graph(
+		softwareLd(),
+		{
+			'@type': 'WebPage',
+			'@id': 'https://getromy.app/#webpage',
+			url: 'https://getromy.app/',
+			name: title,
+			description,
+			isPartOf: { '@id': 'https://getromy.app/#website' },
+			about: { '@id': 'https://getromy.app/#software' },
+			primaryImageOfPage: 'https://getromy.app/og-image.jpg',
+			inLanguage: 'en-US'
+		},
+		breadcrumbLd([{ name: 'Home', path: '/' }])
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +75,8 @@
 		);
 	});
 </script>
+
+<Seo {title} {description} {keywords} path="/" {jsonLd} />
 
 <Footer bind:footerText />
 

@@ -5,9 +5,40 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { articleLd, breadcrumbLd, graph, pageTitle } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	const keywordList = $derived(
+		(data.post.keywords || `donor intelligence, nonprofit fundraising, prospect research, ${data.post.tag.toLowerCase()}`)
+			.split(',')
+			.map((k) => k.trim())
+			.filter(Boolean)
+	);
+	const keywords = $derived(keywordList.join(', '));
+	const jsonLd = $derived(
+		graph(
+			articleLd({
+				path: postPath,
+				headline: data.post.title,
+				description: data.post.seo_description,
+				datePublished: data.post.date,
+				dateModified: data.post.updated,
+				section: data.post.tag,
+				keywords,
+				wordCount: data.post.wordCount,
+				isPartOf: { name: 'Rōmy Blog', path: '/blog' }
+			}),
+			breadcrumbLd([
+				{ name: 'Home', path: '/' },
+				{ name: 'Blog', path: '/blog' },
+				{ name: data.post.title, path: postPath }
+			])
+		)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +156,19 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={pageTitle(data.post.seo_title)}
+	socialTitle={data.post.title}
+	description={data.post.seo_description}
+	{keywords}
+	path={postPath}
+	type="article"
+	published={data.post.date}
+	modified={data.post.updated}
+	section={data.post.tag}
+	tags={keywordList}
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +196,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={data.post.date} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

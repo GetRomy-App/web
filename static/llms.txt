@@ -10,6 +10,24 @@ Rōmy is a donor intelligence platform built for small nonprofit teams. It uses 
 - Fraction of the Cost: No enterprise contracts or per-seat licensing — donor intelligence at a price built for small nonprofits
 - Ready to Act On: Every prospect comes with connection points, giving capacity, and outreach angles
 
+## Key facts
+
+- What it is: AI prospect research and wealth screening software for nonprofits (donor intelligence)
+- Who it's for: small nonprofits, development directors, major gift officers, and prospect researchers who can't justify enterprise wealth-screening contracts
+- How it works: search a prospect by name and address; Rōmy researches philanthropic databases, public giving disclosures, and wealth indicators and returns a donor profile
+- What it returns: wealth indicators, giving history, affinity signals, giving capacity estimates, connection points, and outreach angles
+- Pricing model: no enterprise contracts, no per-seat licensing, no lengthy onboarding
+
+## Key pages
+
+- [Home](https://getromy.app/): Product overview — AI donor intelligence for small nonprofits
+- [Labs / PIF-Bench](https://getromy.app/labs): Open, rubric-graded benchmark of AI systems on real nonprofit development-office tasks
+- [Blog](https://getromy.app/blog): Field notes on major gifts, donor stewardship, planned giving, and prospect research
+- [Full text of every article](https://getromy.app/llms-full.txt): Article index plus complete Markdown text
+- [RSS feed](https://getromy.app/blog/rss.xml)
+- [Status](https://getromy.app/status): Live uptime and incident history
+- [Legal](https://getromy.app/legal): Privacy, terms, DPA, security, and sub-processors
+
 ## Links
 
 - Website: https://getromy.app

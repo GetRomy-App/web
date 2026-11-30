@@ -12,10 +12,39 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-facing title (falls back to `title`). Brand suffix is added by the template. */
+	seo_title: string;
+	/** Meta description, ~155 chars (falls back to `excerpt`). */
+	seo_description: string;
+	/** Comma-separated keyword phrases, most important first. */
+	keywords: string;
+	/** Optional last-modified date (falls back to `date`). */
+	updated: string;
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	/** Raw Markdoc/Markdown body — used for llms-full.txt and word counts. */
+	source: string;
+	wordCount: number;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toMeta(slug: string, data: Record<string, any>): PostMeta {
+	const str = (v: unknown) =>
+		v == null ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
+	return {
+		slug,
+		title: data.title ?? slug,
+		date: str(data.date),
+		excerpt: data.excerpt ?? '',
+		tag: data.tag ?? '',
+		has_benchmarks: data.has_benchmarks ?? false,
+		seo_title: str(data.seo_title) || (data.title ?? slug),
+		seo_description: str(data.seo_description) || (data.excerpt ?? ''),
+		keywords: str(data.keywords),
+		updated: str(data.updated) || str(data.date)
+	};
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +64,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -62,13 +84,10 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const html = Markdoc.renderers.html(transformed);
 
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			...toMeta(slug, data),
+			content: html,
+			source: markdocSource.trim(),
+			wordCount: markdocSource.split(/\s+/).filter(Boolean).length
 		};
 	} catch {
 		return null;

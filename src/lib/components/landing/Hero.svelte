@@ -136,8 +136,11 @@
 			<img
 				bind:this={previewImg}
 				src="/screenshot.webp"
-				alt="Preview of Rōmy"
+				alt="Rōmy AI prospect research app building a wealth profile of a prospective donor"
+				width="2966"
+				height="1850"
 				decoding="async"
+				fetchpriority="high"
 				class="screenshot-img h-auto w-full rounded-md opacity-0"
 			/>
 		</div>

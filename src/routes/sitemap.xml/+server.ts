@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getAllPosts } from '$lib/content';
 import { getAllLegalPages } from '$lib/legal';
+import { xmlEscape } from '$lib/seo';
 
 export const prerender = true;
 
@@ -48,15 +49,6 @@ async function statusLastmod(): Promise<string | undefined> {
 	} catch {
 		return undefined;
 	}
-}
-
-function xmlEscape(value: string): string {
-	return value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&apos;');
 }
 
 export async function GET() {

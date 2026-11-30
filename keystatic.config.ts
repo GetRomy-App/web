@@ -15,12 +15,27 @@ export default config({
 				tag: fields.select({
 					label: 'Tag',
 					options: [
+						{ label: 'Field Notes', value: 'Field Notes' },
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
 						{ label: 'Industry', value: 'Industry' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description:
+						'50–65 chars, lead with the search phrase. " | Rōmy" is appended automatically. Falls back to Title.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: '140–158 chars for Google snippets. Falls back to Excerpt.',
+					multiline: true
+				}),
+				keywords: fields.text({
+					label: 'Keywords',
+					description: '5–8 comma-separated phrases, most important first.'
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
