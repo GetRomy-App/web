@@ -8,8 +8,57 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { BLOG_ID, ORG_ID, WEBSITE_ID, SITE_URL, breadcrumbLd, isoDate, absoluteUrl } from '$lib/seo';
 
 	let { data } = $props();
+
+	const title = 'Nonprofit Fundraising Blog: Major Gifts & Prospect Research | Rōmy';
+	const description =
+		'Field notes and research on major gift fundraising, donor stewardship, planned giving and AI prospect research for small nonprofit development teams.';
+
+	const jsonLd = $derived([
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Blog',
+			'@id': BLOG_ID,
+			url: `${SITE_URL}/blog`,
+			name: 'Rōmy Blog',
+			description,
+			inLanguage: 'en-US',
+			isPartOf: { '@id': WEBSITE_ID },
+			publisher: { '@id': ORG_ID },
+			blogPost: data.posts.slice(0, 50).map((p) => ({
+				'@type': 'BlogPosting',
+				'@id': `${absoluteUrl('/blog/' + p.slug)}#article`,
+				headline: p.title,
+				url: absoluteUrl('/blog/' + p.slug),
+				datePublished: isoDate(p.date)
+			}))
+		},
+		{
+			'@context': 'https://schema.org',
+			'@type': 'CollectionPage',
+			url: `${SITE_URL}/blog`,
+			name: title,
+			description,
+			isPartOf: { '@id': WEBSITE_ID },
+			mainEntity: {
+				'@type': 'ItemList',
+				numberOfItems: data.posts.length,
+				itemListElement: data.posts.map((p, i) => ({
+					'@type': 'ListItem',
+					position: i + 1,
+					url: absoluteUrl('/blog/' + p.slug),
+					name: p.title
+				}))
+			}
+		},
+		breadcrumbLd([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -100,22 +149,14 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	{title}
+	ogTitle="Rōmy Blog — Writing & research on nonprofit fundraising"
+	{description}
+	path="/blog"
+	keywords="nonprofit fundraising blog, major gift fundraising, donor stewardship, planned giving, prospect research, wealth screening, small nonprofit fundraising, major gift officer, donor retention, AI for nonprofits"
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -169,15 +210,15 @@
 							>
 								{post.tag}
 							</span>
-							<span class="text-gray-alpha-400 text-xs">
+							<time class="text-gray-alpha-400 text-xs" datetime={isoDate(post.date)}>
 								{formatDate(post.date)}
-							</span>
+							</time>
 						</div>
-						<h3
+						<h2
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"
 						>
 							{post.title}
-						</h3>
+						</h2>
 						<p class="text-gray-alpha-600 max-w-2xl text-base leading-relaxed text-pretty">
 							{post.excerpt}
 						</p>

@@ -12,10 +12,44 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Optional search-result title (falls back to `title`). Metadata only — never rendered on the page. */
+	seo_title: string;
+	/** Optional meta description (falls back to `excerpt`). Metadata only. */
+	seo_description: string;
+	/** Optional comma-separated topical keywords. */
+	keywords: string;
+	/** Optional last-updated date (falls back to `date`). */
+	updated: string;
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	wordCount: number;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toMeta(slug: string, data: Record<string, any>): PostMeta {
+	return {
+		slug,
+		title: data.title ?? slug,
+		date: data.date ?? '',
+		excerpt: data.excerpt ?? '',
+		tag: data.tag ?? '',
+		has_benchmarks: data.has_benchmarks ?? false,
+		seo_title: data.seo_title ?? '',
+		seo_description: data.seo_description ?? '',
+		keywords: data.keywords ?? '',
+		updated: data.updated ?? ''
+	};
+}
+
+function countWords(html: string): number {
+	const text = html
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&[a-z#0-9]+;/gi, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return text ? text.split(' ').length : 0;
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +69,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -61,15 +88,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const transformed = Markdoc.transform(ast);
 		const html = Markdoc.renderers.html(transformed);
 
-		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
-		};
+		return { ...toMeta(slug, data), content: html, wordCount: countWords(html) };
 	} catch {
 		return null;
 	}

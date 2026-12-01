@@ -5,9 +5,25 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { blogPostingLd, breadcrumbLd, postKeywords, isoDate, readingMinutes } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/blog/${data.post.slug}`);
+	const seoTitle = $derived(
+		data.post.seo_title ? `${data.post.seo_title}` : `${data.post.title} | Rōmy Blog`
+	);
+	const keywords = $derived(data.post.keywords || postKeywords(data.post.title, data.post.tag));
+	const jsonLd = $derived([
+		blogPostingLd(data.post, path),
+		breadcrumbLd([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +141,23 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	ogTitle={data.post.title}
+	description={data.post.seo_description || data.post.excerpt}
+	ogDescription={data.post.seo_description || data.post.excerpt}
+	{path}
+	type="article"
+	{keywords}
+	imageAlt={data.post.title}
+	article={{
+		published: isoDate(data.post.date),
+		modified: isoDate(data.post.updated) ?? isoDate(data.post.date),
+		section: data.post.tag,
+		tags: keywords.split(',').map((k) => k.trim()).filter(Boolean).slice(0, 8)
+	}}
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -150,7 +171,7 @@
 				bind:this={articleHeader}
 				class="pt-48 md:pt-48 pb-12 px-4 md:px-8 border-gray-alpha-100 border-b max-w-3xl mx-auto"
 			>
-				<div class="post-meta mb-6 flex items-center gap-3 opacity-0">
+				<nav aria-label="Breadcrumb" class="post-meta mb-6 flex items-center gap-3 opacity-0">
 					<a
 						href="/blog"
 						class="text-gray-alpha-600 hover:text-foreground inline-flex items-center gap-1 text-sm font-medium transition-colors no-underline"
@@ -164,10 +185,13 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={isoDate(data.post.date)}>
 						{formatDate(data.post.date)}
-					</span>
-				</div>
+					</time>
+					{#if data.post.wordCount}
+						<span class="text-gray-alpha-400 text-xs">· {readingMinutes(data.post.wordCount)} min read</span>
+					{/if}
+				</nav>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
 					{data.post.title}
@@ -268,6 +292,31 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related posts (internal linking) -->
+			{#if data.related?.length}
+				<aside
+					aria-labelledby="related-heading"
+					class="px-4 md:px-8 pt-10 pb-4 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="related-heading" class="text-foreground text-lg font-medium tracking-tight mb-4">
+						Keep reading
+					</h2>
+					<ul class="flex flex-col gap-3">
+						{#each data.related as rel}
+							<li>
+								<a
+									href="/blog/{rel.slug}"
+									class="text-gray-alpha-600 hover:text-foreground text-base transition-colors no-underline"
+								>
+									{rel.title}
+								</a>
+								<span class="text-gray-alpha-400 text-xs ml-2">{rel.tag}</span>
+							</li>
+						{/each}
+					</ul>
+				</aside>
 			{/if}
 
 			<!-- Back link -->
