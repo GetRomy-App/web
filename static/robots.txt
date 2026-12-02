@@ -1,4 +1,28 @@
+# Rōmy — getromy.app
+# Search engines and AI assistants are welcome to crawl, index and cite this site.
+
 User-agent: *
 Allow: /
+Disallow: /api/
+
+# AI / answer-engine crawlers (explicitly allowed for GEO)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: DuckAssistBot
+User-agent: cohere-ai
+Allow: /
+Disallow: /api/
 
 Sitemap: https://getromy.app/sitemap.xml

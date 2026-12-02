@@ -18,10 +18,30 @@ export default config({
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
 				}),
+				has_benchmarks: fields.checkbox({
+					label: 'Benchmark post (shows on /labs instead of /blog)',
+					defaultValue: false
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description:
+						'40–55 characters, search-intent phrasing. " | Rōmy Blog" is appended automatically.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO meta description',
+					description: '140–158 characters. Falls back to a trimmed excerpt if blank.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Target keywords (first = primary)',
+					itemLabel: (props) => props.value
+				}),
+				updated: fields.date({ label: 'Last substantively updated (optional)' }),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

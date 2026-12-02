@@ -9,6 +9,33 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		graph,
+		softwareSchema,
+		absoluteUrl,
+		CORE_KEYWORDS,
+		ORG_ID,
+		WEBSITE_ID,
+		SOFTWARE_ID
+	} from '$lib/seo';
+
+	const description =
+		'Rōmy is AI donor intelligence for small nonprofits: prospect research, wealth screening and giving history to find new major donors, at a fraction of the cost.';
+
+	const homeSchema = graph(softwareSchema, {
+		'@type': 'WebPage',
+		'@id': `${absoluteUrl('/')}#webpage`,
+		url: absoluteUrl('/'),
+		name: 'Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits',
+		description,
+		isPartOf: { '@id': WEBSITE_ID },
+		about: { '@id': SOFTWARE_ID },
+		mainEntity: { '@id': SOFTWARE_ID },
+		publisher: { '@id': ORG_ID },
+		primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl('/screenshot.png') },
+		inLanguage: 'en-US'
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +68,20 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits"
+	socialTitle="Rōmy — Donor Intelligence for Small Nonprofits"
+	{description}
+	path="/"
+	keywords={[
+		...CORE_KEYWORDS,
+		'donor discovery platform',
+		'giving history',
+		'wealth indicators'
+	]}
+	schema={[homeSchema]}
+/>
 
 <Footer bind:footerText />
 
