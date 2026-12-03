@@ -9,6 +9,21 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { CORE_KEYWORDS, SITE_URL, graph, softwareSchema } from '$lib/seo';
+
+	const homeJsonLd = [
+		graph(softwareSchema(), {
+			'@type': 'WebPage',
+			'@id': `${SITE_URL}/#webpage`,
+			url: `${SITE_URL}/`,
+			name: 'Rōmy: AI Donor Intelligence & Prospect Research for Nonprofits',
+			isPartOf: { '@id': `${SITE_URL}/#website` },
+			about: { '@id': `${SITE_URL}/#software` },
+			primaryImageOfPage: `${SITE_URL}/og-image.jpg`,
+			inLanguage: 'en-US'
+		})
+	];
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +56,15 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy: AI Donor Intelligence & Prospect Research for Nonprofits"
+	brand={false}
+	description="AI donor intelligence for small nonprofits. Rōmy finds new major donors with prospect research, wealth screening and giving history, at a fraction of the cost."
+	path="/"
+	keywords={[...CORE_KEYWORDS, 'donor discovery', 'giving history', 'affordable wealth screening', 'prospect research for small nonprofits', 'Rōmy']}
+	jsonLd={homeJsonLd}
+/>
 
 <Footer bind:footerText />
 

@@ -18,9 +18,24 @@ export default config({
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				has_benchmarks: fields.checkbox({ label: 'Labs / benchmark post', defaultValue: false }),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'HTML <title> only (45–62 chars). Leave blank to use the post title.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO meta description',
+					description: '140–158 chars, primary keyword first. Leave blank to use a trimmed excerpt.',
+					multiline: true
+				}),
+				keywords: fields.text({
+					label: 'SEO keywords',
+					description: 'Comma-separated keyword phrases, most specific first.'
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}

@@ -5,6 +5,8 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL, breadcrumbSchema, graph } from '$lib/seo';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { PIF_HEADLINE } from '$lib/benchmarks';
@@ -223,22 +225,46 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	title="PIF-Bench v2: AI Prospect Research Benchmark for Nonprofits"
+	description="Open, rubric-graded benchmark of AI on nonprofit development work: 25 real tasks, 331 pass/fail checks, graded blind. See how Claude.ai, Rōmy, Gemini and ChatGPT scored."
+	path="/labs"
+	keywords={[
+		'AI prospect research benchmark',
+		'donor research benchmark',
+		'PIF-Bench',
+		'best AI for prospect research',
+		'ChatGPT vs Claude for fundraising',
+		'AI for nonprofit development',
+		'prospect research tool comparison',
+		'gift compliance AI',
+		'Rōmy Labs'
+	]}
+	jsonLd={[
+		graph(
+			{
+				'@type': 'CollectionPage',
+				'@id': `${SITE_URL}/labs#webpage`,
+				url: `${SITE_URL}/labs`,
+				name: 'Rōmy Labs — PIF-Bench v2',
+				description:
+					'An open, rubric-graded benchmark of AI systems on nonprofit development and prospect research work.',
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				publisher: { '@id': `${SITE_URL}/#organization` },
+				hasPart: data.posts.map((p) => ({
+					'@type': 'TechArticle',
+					url: `${SITE_URL}/labs/blog/${p.slug}`,
+					headline: p.title,
+					datePublished: p.date
+				}))
+			},
+			breadcrumbSchema([
+				{ name: 'Home', path: '/' },
+				{ name: 'Labs', path: '/labs' }
+			])
+		)
+	]}
+/>
 
 <Footer bind:footerText />
 

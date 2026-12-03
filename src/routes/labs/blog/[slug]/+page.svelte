@@ -5,9 +5,33 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { articleSchema, breadcrumbSchema, graph, postSeo } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const seo = $derived(postSeo(data.post));
+	const postPath = $derived(`/labs/blog/${data.post.slug}`);
+	const postJsonLd = $derived([
+		graph(
+			articleSchema({
+				path: postPath,
+				headline: data.post.title,
+				description: seo.description,
+				datePublished: data.post.date,
+				section: data.post.tag,
+				keywords: seo.keywords,
+				wordCount: data.post.wordCount,
+				type: 'TechArticle'
+			}),
+			breadcrumbSchema([
+				{ name: 'Home', path: '/' },
+				{ name: 'Labs', path: '/labs' },
+				{ name: data.post.title, path: postPath }
+			])
+		)
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +150,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seo.title}
+	description={seo.description}
+	path={postPath}
+	type="article"
+	keywords={seo.keywords}
+	publishedTime={data.post.date}
+	section={data.post.tag}
+	tags={seo.keywords.slice(0, 6)}
+	jsonLd={postJsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +188,10 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={data.post.date} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
+					<span class="text-gray-alpha-400 text-xs">{data.post.readingMinutes} min read</span>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -269,6 +293,27 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related posts (internal linking) -->
+			{#if data.related?.length}
+				<nav aria-label="Related posts" class="border-gray-alpha-100 border-t">
+					<div class="px-4 md:px-8 py-10 max-w-3xl mx-auto">
+						<h2 class="text-foreground text-xl font-medium tracking-tight md:text-2xl mb-6">Keep reading</h2>
+						<ul class="flex flex-col gap-6">
+							{#each data.related as rel (rel.slug)}
+								<li>
+									<a href="/labs/blog/{rel.slug}" class="group no-underline block">
+										<span class="text-gray-alpha-400 text-xs">{rel.tag}</span>
+										<span class="text-foreground group-hover:text-blue-700 block text-lg font-medium tracking-tight transition-colors">
+											{rel.title}
+										</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</nav>
 			{/if}
 
 			<!-- Back link -->
