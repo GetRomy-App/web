@@ -132,7 +132,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 		const wordCount = markdocSource
 			.replace(/\{%[^%]*%\}/g, ' ')
-			.replace(/[#*_>`\[\]()|-]/g, ' ')
+			.replace(/[#*_>`[\]()|-]/g, ' ')
 			.split(/\s+/)
 			.filter(Boolean).length;
 

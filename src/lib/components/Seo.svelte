@@ -110,6 +110,7 @@
 	<meta name="twitter:image:alt" content={imageAlt} />
 
 	{#each schema as block, i (i)}
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- serialized + escaped by jsonLd() -->
 		{@html jsonLd(block)}
 	{/each}
 </svelte:head>
