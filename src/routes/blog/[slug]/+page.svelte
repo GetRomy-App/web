@@ -7,7 +7,75 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		withBrand,
+		isoDate,
+		absoluteUrl,
+		breadcrumbLd,
+		CORE_KEYWORDS,
+		DEFAULT_OG_IMAGE,
+		DEFAULT_OG_IMAGE_WIDTH,
+		DEFAULT_OG_IMAGE_HEIGHT,
+		ORG_ID,
+		BLOG_ID,
+		SITE_URL,
+		LOGO_URL
+	} from '$lib/seo';
+
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	const seoTitle = $derived(withBrand(data.post.seo_title || data.post.title));
+	const seoDescription = $derived(data.post.seo_description || data.post.excerpt);
+	const published = $derived(isoDate(data.post.date));
+	const modified = $derived(isoDate(data.post.updated) ?? published);
+	const postKeywords = $derived(
+		[...new Set([...data.post.keywords, data.post.tag.toLowerCase(), ...CORE_KEYWORDS.slice(0, 4)])].filter(Boolean)
+	);
+	const breadcrumbs = $derived(
+		breadcrumbLd([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path: postPath }
+		])
+	);
+	const articleLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		'@id': `${absoluteUrl(postPath)}#article`,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(postPath) },
+		url: absoluteUrl(postPath),
+		headline: data.post.title,
+		alternativeHeadline: data.post.seo_title || undefined,
+		name: data.post.seo_title || data.post.title,
+		description: seoDescription,
+		abstract: data.post.excerpt,
+		datePublished: published,
+		dateModified: modified,
+		inLanguage: 'en-US',
+		articleSection: data.post.tag,
+		keywords: data.post.keywords.join(', ') || undefined,
+		about: data.post.keywords.slice(0, 3).map((k) => ({ '@type': 'Thing', name: k })),
+		wordCount: data.post.wordCount,
+		timeRequired: `PT${data.post.readingMinutes}M`,
+		image: {
+			'@type': 'ImageObject',
+			url: DEFAULT_OG_IMAGE,
+			width: DEFAULT_OG_IMAGE_WIDTH,
+			height: DEFAULT_OG_IMAGE_HEIGHT
+		},
+		author: { '@id': ORG_ID, '@type': 'Organization', name: 'Rōmy', url: SITE_URL },
+		publisher: { '@id': ORG_ID, '@type': 'Organization', name: 'Rōmy', logo: { '@type': 'ImageObject', url: LOGO_URL } },
+		isPartOf: { '@id': BLOG_ID },
+		hasPart: data.post.headings.map((h) => ({
+			'@type': 'WebPageElement',
+			name: h.text,
+			url: `${absoluteUrl(postPath)}#${h.id}`
+		})),
+		speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.article-content > p:first-of-type'] },
+		isAccessibleForFree: true
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +193,19 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={seoDescription}
+	path={postPath}
+	socialTitle={data.post.title}
+	keywords={postKeywords}
+	type="article"
+	publishedTime={published}
+	modifiedTime={modified}
+	section={data.post.tag}
+	tags={data.post.keywords}
+	schema={[articleLd, breadcrumbs]}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +233,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={published}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

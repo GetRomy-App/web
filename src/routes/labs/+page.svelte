@@ -7,10 +7,67 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
-	import { PIF_HEADLINE } from '$lib/benchmarks';
+	import { PIF_HEADLINE, PIF_REPO } from '$lib/benchmarks';
+	import Seo from '$lib/components/Seo.svelte';
+	import { breadcrumbLd, isoDate, ORG_ID, WEBSITE_ID, SITE_URL } from '$lib/seo';
 	import { contactModal } from '$lib/stores/contact.svelte';
 
 	let { data } = $props();
+
+	const LABS_DESCRIPTION =
+		'PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%.';
+	const breadcrumbs = breadcrumbLd([
+		{ name: 'Rōmy', path: '/' },
+		{ name: 'Labs', path: '/labs' }
+	]);
+	const datasetLd = {
+		'@context': 'https://schema.org',
+		'@type': 'Dataset',
+		'@id': `${SITE_URL}/labs#pif-bench`,
+		name: 'PIF-Bench v2',
+		alternateName: 'Prospect Intelligence for Fundraising Benchmark',
+		description:
+			'An open, rubric-graded benchmark of AI systems on nonprofit development work: 25 real development-office tasks and 331 pass/fail checks written before any system ran, graded blind. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met.',
+		url: `${SITE_URL}/labs`,
+		sameAs: PIF_REPO,
+		version: '2',
+		datePublished: '2026-10',
+		isAccessibleForFree: true,
+		creator: { '@id': ORG_ID, '@type': 'Organization', name: 'Rōmy' },
+		publisher: { '@id': ORG_ID },
+		keywords: [
+			'AI benchmark',
+			'prospect research',
+			'donor research',
+			'nonprofit fundraising',
+			'LLM evaluation',
+			'gift compliance'
+		],
+		measurementTechnique: 'Pre-registered pass/fail rubric checks, graded blind',
+		variableMeasured: 'Share of rubric checks met per task',
+		distribution: {
+			'@type': 'DataDownload',
+			encodingFormat: 'text/html',
+			contentUrl: PIF_REPO
+		}
+	};
+	const labsPageLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'CollectionPage',
+		'@id': `${SITE_URL}/labs#webpage`,
+		url: `${SITE_URL}/labs`,
+		name: 'Rōmy Labs',
+		description: LABS_DESCRIPTION,
+		isPartOf: { '@id': WEBSITE_ID },
+		publisher: { '@id': ORG_ID },
+		mainEntity: { '@id': `${SITE_URL}/labs#pif-bench` },
+		hasPart: data.posts.map((p) => ({
+			'@type': 'TechArticle',
+			url: `${SITE_URL}/labs/blog/${p.slug}`,
+			headline: p.title,
+			datePublished: isoDate(p.date)
+		}))
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -223,22 +280,25 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	title="Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work"
+	socialTitle="Rōmy Labs — PIF-Bench v2"
+	description={LABS_DESCRIPTION}
+	path="/labs"
+	keywords={[
+		'donor research benchmark',
+		'AI prospect research comparison',
+		'best AI for prospect research',
+		'nonprofit fundraising AI',
+		'PIF-Bench',
+		'rubric-graded benchmark',
+		'gift compliance AI',
+		'AI benchmark for nonprofits',
+		'ChatGPT vs Rōmy',
+		'prospect research tool'
+	]}
+	schema={[datasetLd, labsPageLd, breadcrumbs]}
+/>
 
 <Footer bind:footerText />
 
@@ -358,9 +418,9 @@
 							>
 								{post.tag}
 							</span>
-							<span class="text-gray-alpha-400 text-xs">
+							<time class="text-gray-alpha-400 text-xs" datetime={isoDate(post.date)}>
 								{formatDate(post.date)}
-							</span>
+							</time>
 						</div>
 						<h3
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"

@@ -18,9 +18,24 @@ export default config({
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: '40–58 chars, no brand suffix (" — Rōmy" is added automatically).'
+				}),
+				seo_description: fields.text({
+					label: 'SEO meta description',
+					description: '130–155 chars. Falls back to the excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'SEO keywords',
+					description: 'Search phrases this post targets, primary first.',
+					itemLabel: (props) => props.value
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
