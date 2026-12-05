@@ -16,6 +16,7 @@ export interface PostMeta {
 
 export interface Post extends PostMeta {
 	content: string;
+	wordCount: number;
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -68,7 +69,8 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			content: html,
+			wordCount: markdocSource.split(/\s+/).filter(Boolean).length
 		};
 	} catch {
 		return null;

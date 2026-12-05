@@ -7,7 +7,13 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { blogPostingSchema, breadcrumbSchema, isoDate, metaDescription, postKeywords } from '$lib/seo';
+
 	let { data } = $props();
+
+	const keywords = $derived(postKeywords(data.post));
+	const published = $derived(isoDate(data.post.date));
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +132,29 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.title} — Rōmy Labs"
+	description={metaDescription(data.post.excerpt)}
+	path="/labs/blog/{data.post.slug}"
+	type="article"
+	keywords={keywords}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={keywords.slice(0, 6)}
+	schema={[
+		blogPostingSchema({
+			...data.post,
+			basePath: '/labs/blog',
+			type: 'Article'
+		}),
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path: '/labs/blog/' + data.post.slug }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +182,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

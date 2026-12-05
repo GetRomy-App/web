@@ -7,7 +7,13 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { blogPostingSchema, breadcrumbSchema, isoDate, metaDescription, postKeywords } from '$lib/seo';
+
 	let { data } = $props();
+
+	const keywords = $derived(postKeywords(data.post));
+	const published = $derived(isoDate(data.post.date));
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +131,29 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.title} — Rōmy Blog"
+	description={metaDescription(data.post.excerpt)}
+	path="/blog/{data.post.slug}"
+	type="article"
+	keywords={keywords}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={keywords.slice(0, 6)}
+	schema={[
+		blogPostingSchema({
+			...data.post,
+			basePath: '/blog',
+			type: 'BlogPosting'
+		}),
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path: '/blog/' + data.post.slug }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +181,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +285,29 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related posts (internal linking) -->
+			{#if data.related?.length}
+				<nav aria-labelledby="related-heading" class="border-gray-alpha-100 border-t">
+					<div class="px-4 md:px-8 py-10 max-w-3xl mx-auto">
+						<h2 id="related-heading" class="text-foreground text-xl font-medium tracking-tight mb-6">
+							More from the Rōmy blog
+						</h2>
+						<ul class="flex flex-col gap-5">
+							{#each data.related as rel (rel.slug)}
+								<li>
+									<a href="/blog/{rel.slug}" class="group no-underline flex flex-col gap-1">
+										<span class="text-gray-alpha-400 text-xs">{rel.tag}</span>
+										<span class="text-foreground group-hover:text-blue-700 text-lg font-medium tracking-tight transition-colors">
+											{rel.title}
+										</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</nav>
 			{/if}
 
 			<!-- Back link -->

@@ -9,6 +9,24 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { CORE_KEYWORDS, softwareSchema } from '$lib/seo';
+
+	const seoKeywords = [
+		...CORE_KEYWORDS,
+		'donor discovery platform',
+		'prospect research for small nonprofits',
+		'affordable wealth screening',
+		'AI donor research',
+		'giving history',
+		'donor wealth indicators',
+		'major gift prospect identification',
+		'philanthropy intelligence',
+		'DonorSearch alternative',
+		'iWave alternative',
+		'WealthEngine alternative',
+		'nonprofit technology'
+	];
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +59,14 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy: AI Prospect Research & Donor Intelligence for Nonprofits"
+	description="Rōmy helps small nonprofits find new major donors at a fraction of the cost of existing solutions. AI prospect research, wealth screening, and giving history."
+	path="/"
+	keywords={seoKeywords}
+	schema={[softwareSchema]}
+/>
 
 <Footer bind:footerText />
 
