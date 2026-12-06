@@ -5,6 +5,23 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		SITE_URL,
+		ORG_ID,
+		BLOG_ID,
+		WEBSITE_ID,
+		DEFAULT_OG_IMAGE,
+		LOGO_URL,
+		TAG_TITLE_SUFFIX,
+		breadcrumbLd,
+		isoDate,
+		metaDescription,
+		pageTitle,
+		plainText,
+		topicsForTag,
+		wordCount
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
@@ -20,6 +37,40 @@
 		const d = new Date(dateStr);
 		return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 	}
+
+	const path = $derived(`/blog/${data.post.slug}`);
+	const url = $derived(SITE_URL + path);
+	const published = $derived(isoDate(data.post.date));
+	const topics = $derived(topicsForTag(data.post.tag));
+	const description = $derived(metaDescription(data.post.excerpt));
+	const words = $derived(wordCount(data.post.content));
+
+	const articleLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		'@id': `${url}#article`,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+		url,
+		headline: data.post.title,
+		description: plainText(data.post.excerpt),
+		image: [DEFAULT_OG_IMAGE],
+		datePublished: published,
+		dateModified: published,
+		inLanguage: 'en-US',
+		articleSection: data.post.tag,
+		keywords: topics.join(', '),
+		about: topics.map((name) => ({ '@type': 'Thing', name })),
+		wordCount: words,
+		timeRequired: `PT${Math.max(1, Math.round(words / 230))}M`,
+		author: { '@type': 'Organization', '@id': ORG_ID, name: 'Rōmy', url: SITE_URL },
+		publisher: {
+			'@type': 'Organization',
+			'@id': ORG_ID,
+			name: 'GetRomy LLC',
+			logo: { '@type': 'ImageObject', url: LOGO_URL }
+		},
+		isPartOf: [{ '@id': BLOG_ID }, { '@id': WEBSITE_ID }]
+	});
 
 	onMount(() => {
 		let splits: SplitText[] = [];
@@ -125,18 +176,26 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={pageTitle(data.post.title, TAG_TITLE_SUFFIX[data.post.tag])}
+	{description}
+	{path}
+	type="article"
+	ogTitle={data.post.title}
+	keywords={topics}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={topics}
+	jsonLd={[
+		articleLd,
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +223,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +327,34 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Keep reading: internal links to related posts -->
+			{#if data.related.length}
+				<aside
+					aria-labelledby="keep-reading"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="keep-reading" class="text-foreground text-lg font-medium tracking-tight mb-4">
+						Keep reading
+					</h2>
+					<ul class="flex flex-col gap-4">
+						{#each data.related as rel (rel.slug)}
+							<li>
+								<a href="/blog/{rel.slug}" class="group no-underline flex flex-col gap-1">
+									<span
+										class="text-foreground text-base font-medium tracking-tight group-hover:text-blue-700 transition-colors"
+									>
+										{rel.title}
+									</span>
+									<span class="text-gray-alpha-400 text-xs">
+										{rel.tag} · <time datetime={rel.date}>{formatDate(rel.date)}</time>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</aside>
 			{/if}
 
 			<!-- Back link -->

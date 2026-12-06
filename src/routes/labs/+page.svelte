@@ -9,8 +9,48 @@
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { PIF_HEADLINE } from '$lib/benchmarks';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL, ORG_ID, WEBSITE_ID, breadcrumbLd, isoDate, metaDescription } from '$lib/seo';
+
+	const seoTitle = 'PIF-Bench v2: AI Prospect Research Benchmark for Nonprofits | Rōmy Labs';
+	const seoDescription =
+		'PIF-Bench v2 grades AI on 25 real development-office tasks with 331 blind pass/fail checks. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%.';
 
 	let { data } = $props();
+
+	const labsLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'CollectionPage',
+		'@id': `${SITE_URL}/labs#webpage`,
+		url: `${SITE_URL}/labs`,
+		name: 'Rōmy Labs — PIF-Bench v2',
+		description: seoDescription,
+		inLanguage: 'en-US',
+		isPartOf: { '@id': WEBSITE_ID },
+		publisher: { '@id': ORG_ID },
+		about: [
+			'AI prospect research benchmark',
+			'AI for nonprofit development work',
+			'Prospect research tools comparison',
+			'ChatGPT vs Claude vs Gemini for fundraising'
+		],
+		mainEntity: {
+			'@type': 'ItemList',
+			itemListElement: data.posts.map((p, i) => ({
+				'@type': 'ListItem',
+				position: i + 1,
+				url: `${SITE_URL}/labs/blog/${p.slug}`,
+				name: p.title
+			}))
+		},
+		hasPart: data.posts.map((p) => ({
+			'@type': 'Article',
+			headline: p.title,
+			url: `${SITE_URL}/labs/blog/${p.slug}`,
+			datePublished: isoDate(p.date),
+			description: metaDescription(p.excerpt)
+		}))
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -223,22 +263,32 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={seoDescription}
+	path="/labs"
+	ogTitle="Rōmy Labs — PIF-Bench v2"
+	keywords={[
+		'AI prospect research benchmark',
+		'donor research benchmark',
+		'AI prospect research comparison',
+		'best AI for prospect research',
+		'ChatGPT for fundraising',
+		'Claude for nonprofits',
+		'Gemini for fundraising',
+		'nonprofit fundraising AI',
+		'PIF-Bench',
+		'gift compliance AI',
+		'prospect research tool'
+	]}
+	jsonLd={[
+		labsLd,
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -358,9 +408,9 @@
 							>
 								{post.tag}
 							</span>
-							<span class="text-gray-alpha-400 text-xs">
+							<time class="text-gray-alpha-400 text-xs" datetime={post.date}>
 								{formatDate(post.date)}
-							</span>
+							</time>
 						</div>
 						<h3
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"

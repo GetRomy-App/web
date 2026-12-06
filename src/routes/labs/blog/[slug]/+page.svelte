@@ -5,9 +5,62 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		SITE_URL,
+		ORG_ID,
+		WEBSITE_ID,
+		DEFAULT_OG_IMAGE,
+		LOGO_URL,
+		breadcrumbLd,
+		isoDate,
+		metaDescription,
+		plainText,
+		topicsForTag,
+		wordCount
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/labs/blog/${data.post.slug}`);
+	const url = $derived(SITE_URL + path);
+	const published = $derived(isoDate(data.post.date));
+	const topics = $derived([
+		...topicsForTag(data.post.tag),
+		'ChatGPT vs Claude vs Gemini',
+		'AI for fundraising',
+		'prospect research software'
+	]);
+	const words = $derived(wordCount(data.post.content));
+
+	const articleLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': ['Article', 'TechArticle'],
+		'@id': `${url}#article`,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+		url,
+		headline: data.post.title,
+		description: plainText(data.post.excerpt),
+		image: [DEFAULT_OG_IMAGE],
+		datePublished: published,
+		dateModified: published,
+		inLanguage: 'en-US',
+		articleSection: data.post.tag,
+		keywords: topics.join(', '),
+		about: topics.map((name) => ({ '@type': 'Thing', name })),
+		isBasedOn: PIF_REPO,
+		citation: PIF_REPO,
+		wordCount: words,
+		author: { '@type': 'Organization', '@id': ORG_ID, name: 'Rōmy Labs', url: `${SITE_URL}/labs` },
+		publisher: {
+			'@type': 'Organization',
+			'@id': ORG_ID,
+			name: 'GetRomy LLC',
+			logo: { '@type': 'ImageObject', url: LOGO_URL }
+		},
+		isPartOf: { '@id': WEBSITE_ID }
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +179,26 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={`${data.post.title} | Rōmy Labs`}
+	description={metaDescription(data.post.excerpt)}
+	{path}
+	type="article"
+	ogTitle={data.post.title}
+	keywords={topics}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={topics}
+	jsonLd={[
+		articleLd,
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +226,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
