@@ -9,6 +9,32 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		HOME_TITLE,
+		HOME_DESCRIPTION,
+		HOME_KEYWORDS,
+		softwareSchema,
+		webPageSchema,
+		ORG_ID,
+		SOFTWARE_ID
+	} from '$lib/seo';
+
+	const homeJsonLd = [
+		{
+			'@context': 'https://schema.org',
+			'@graph': [
+				{
+					...webPageSchema({ path: '/', title: HOME_TITLE, description: HOME_DESCRIPTION }),
+					about: { '@id': SOFTWARE_ID },
+					mainEntity: { '@id': SOFTWARE_ID },
+					primaryImageOfPage: 'https://getromy.app/screenshot.png',
+					author: { '@id': ORG_ID }
+				},
+				softwareSchema()
+			]
+		}
+	];
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +67,14 @@
 		);
 	});
 </script>
+
+<Seo
+	title={HOME_TITLE}
+	description={HOME_DESCRIPTION}
+	path="/"
+	keywords={HOME_KEYWORDS}
+	jsonLd={homeJsonLd}
+/>
 
 <Footer bind:footerText />
 
