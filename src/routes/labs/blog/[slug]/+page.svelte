@@ -7,7 +7,40 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		articleSchema,
+		breadcrumbSchema,
+		clampDescription,
+		graph,
+		isoDate,
+		keywordsFor
+	} from '$lib/seo';
+
 	let { data } = $props();
+
+	const path = $derived(`/labs/blog/${data.post.slug}`);
+	const seoDescription = $derived(clampDescription(data.post.excerpt));
+	const published = $derived(isoDate(data.post.date));
+	const seoSchema = $derived(
+		graph(
+			articleSchema({
+				path,
+				title: data.post.title,
+				description: data.post.excerpt,
+				date: data.post.date,
+				tag: data.post.tag,
+				words: data.words,
+				section: 'Labs',
+				type: 'Article'
+			}),
+			breadcrumbSchema([
+				{ name: 'Rōmy', path: '/' },
+				{ name: 'Labs', path: '/labs' },
+				{ name: data.post.title, path }
+			])
+		)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +159,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.title} — Rōmy Labs"
+	description={seoDescription}
+	{path}
+	type="article"
+	keywords={keywordsFor(data.post.tag, ['PIF-Bench', 'AI donor research benchmark', 'best AI for prospect research', 'ChatGPT vs Claude vs Gemini for fundraising'])}
+	publishedTime={published}
+	section={data.post.tag}
+	tags={[data.post.tag, 'AI benchmark', 'Prospect research', 'Nonprofit fundraising']}
+	schema={seoSchema}
+/>
 
 <Footer bind:footerText />
 

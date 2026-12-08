@@ -14,6 +14,8 @@
 	import { OVERALL_STYLES, relativeTime } from '$lib/status/ui';
 	import type { HistoryDoc, ServiceSummary, OverallStatus } from '$lib/status/types';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { breadcrumbSchema, graph } from '$lib/seo';
 
 	let { data } = $props();
 
@@ -130,20 +132,16 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Status — Rōmy</title>
-	<meta name="title" content="Status — Rōmy" />
-	<meta
-		name="description"
-		content="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
-	/>
-	<meta name="robots" content="index, follow" />
-	<meta property="og:title" content="Status — Rōmy" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/status" />
-	<meta property="og:description" content="Live operational status and uptime history for Rōmy." />
-	<link rel="canonical" href="https://getromy.app/status" />
-</svelte:head>
+<Seo
+	title="Status — Rōmy"
+	description="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
+	path="/status"
+	robots="index, follow"
+	schema={graph(breadcrumbSchema([
+		{ name: 'Rōmy', path: '/' },
+		{ name: 'Status', path: '/status' }
+	]))}
+/>
 
 <Footer bind:footerText />
 

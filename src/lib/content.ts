@@ -74,3 +74,13 @@ export async function getPost(slug: string): Promise<Post | null> {
 		return null;
 	}
 }
+
+/** Raw Markdown body of a post (frontmatter stripped) — used for llms-full.txt. */
+export async function getPostSource(slug: string): Promise<string | null> {
+	try {
+		const raw = await fs.readFile(path.join(CONTENT_DIR, slug, 'index.mdoc'), 'utf-8');
+		return matter(raw).content.trim();
+	} catch {
+		return null;
+	}
+}

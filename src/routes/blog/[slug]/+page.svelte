@@ -7,7 +7,39 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		articleSchema,
+		breadcrumbSchema,
+		clampDescription,
+		graph,
+		isoDate,
+		keywordsFor
+	} from '$lib/seo';
+
 	let { data } = $props();
+
+	const path = $derived(`/blog/${data.post.slug}`);
+	const seoDescription = $derived(clampDescription(data.post.excerpt));
+	const published = $derived(isoDate(data.post.date));
+	const seoSchema = $derived(
+		graph(
+			articleSchema({
+				path,
+				title: data.post.title,
+				description: data.post.excerpt,
+				date: data.post.date,
+				tag: data.post.tag,
+				words: data.words,
+				section: 'Blog'
+			}),
+			breadcrumbSchema([
+				{ name: 'Rōmy', path: '/' },
+				{ name: 'Blog', path: '/blog' },
+				{ name: data.post.title, path }
+			])
+		)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +157,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.title} — Rōmy Blog"
+	description={seoDescription}
+	{path}
+	type="article"
+	keywords={keywordsFor(data.post.tag)}
+	publishedTime={published}
+	section={data.post.tag}
+	tags={[data.post.tag, 'Nonprofit fundraising', 'Major gifts', 'Prospect research']}
+	schema={seoSchema}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +195,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +299,33 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related posts (internal links) -->
+			{#if data.related.length}
+				<nav
+					aria-label="More from the Rōmy blog"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 class="text-foreground text-lg font-medium tracking-tight mb-4">Keep reading</h2>
+					<ul class="flex flex-col gap-4">
+						{#each data.related as rel (rel.slug)}
+							<li>
+								<a
+									href="/blog/{rel.slug}"
+									class="group flex flex-col gap-1 no-underline"
+								>
+									<span class="text-foreground group-hover:text-blue-700 text-base font-medium transition-colors">
+										{rel.title}
+									</span>
+									<span class="text-gray-alpha-400 text-xs">
+										{rel.tag} · <time datetime={rel.date}>{formatDate(rel.date)}</time>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
 			{/if}
 
 			<!-- Back link -->

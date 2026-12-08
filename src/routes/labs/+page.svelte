@@ -10,7 +10,37 @@
 	import { PIF_HEADLINE } from '$lib/benchmarks';
 	import { contactModal } from '$lib/stores/contact.svelte';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { ORG_ID, SITE_URL, WEBSITE_ID, breadcrumbSchema, graph, isoDate } from '$lib/seo';
+
 	let { data } = $props();
+
+	const seoSchema = $derived(
+		graph(
+			{
+				'@type': 'CollectionPage',
+				'@id': `${SITE_URL}/labs#webpage`,
+				url: `${SITE_URL}/labs`,
+				name: 'Rōmy Labs — PIF-Bench v2',
+				description:
+					'Open, rubric-graded benchmarks of AI systems on nonprofit development and prospect research work.',
+				inLanguage: 'en-US',
+				isPartOf: { '@id': WEBSITE_ID },
+				publisher: { '@id': ORG_ID },
+				hasPart: data.posts.map((p) => ({
+					'@type': 'Article',
+					'@id': `${SITE_URL}/labs/blog/${p.slug}#article`,
+					url: `${SITE_URL}/labs/blog/${p.slug}`,
+					headline: p.title,
+					datePublished: isoDate(p.date)
+				}))
+			},
+			breadcrumbSchema([
+				{ name: 'Rōmy', path: '/' },
+				{ name: 'Labs', path: '/labs' }
+			])
+		)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -223,22 +253,13 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	title="Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work"
+	description="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
+	path="/labs"
+	keywords="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool, best AI for prospect research, AI wealth screening comparison, donor research AI accuracy"
+	schema={seoSchema}
+/>
 
 <Footer bind:footerText />
 
