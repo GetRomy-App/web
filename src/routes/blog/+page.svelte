@@ -8,8 +8,54 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { SITE_URL, ORGANIZATION_ID, WEBSITE_ID, breadcrumbs } from '$lib/seo';
 
 	let { data } = $props();
+
+	const BLOG_TITLE = 'Rōmy Blog: Major Gift Fundraising & Donor Research Insights';
+	const BLOG_DESCRIPTION =
+		'Field notes and research for small nonprofit fundraisers: major gifts, donor stewardship, planned giving, prospect research and AI donor intelligence.';
+	const BLOG_KEYWORDS = [
+		'nonprofit fundraising blog',
+		'major gift fundraising',
+		'donor stewardship',
+		'donor cultivation',
+		'planned giving',
+		'prospect research',
+		'wealth screening',
+		'small nonprofit fundraising',
+		'AI for nonprofits',
+		'development director advice'
+	];
+
+	const blogSchema = $derived([
+		{
+			'@context': 'https://schema.org',
+			'@type': ['Blog', 'CollectionPage'],
+			'@id': `${SITE_URL}/blog#blog`,
+			url: `${SITE_URL}/blog`,
+			name: 'Rōmy Blog',
+			headline: BLOG_TITLE,
+			description: BLOG_DESCRIPTION,
+			inLanguage: 'en-US',
+			isPartOf: { '@id': WEBSITE_ID },
+			publisher: { '@id': ORGANIZATION_ID },
+			keywords: BLOG_KEYWORDS.join(', '),
+			blogPost: data.posts.map((p) => ({
+				'@type': 'BlogPosting',
+				'@id': `${SITE_URL}/blog/${p.slug}#article`,
+				url: `${SITE_URL}/blog/${p.slug}`,
+				headline: p.title,
+				datePublished: p.date,
+				articleSection: p.tag
+			}))
+		},
+		breadcrumbs([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -69,9 +115,23 @@
 
 			const heroTl = gsap.timeline();
 			heroTl
-				.fromTo(heroBadge, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: 'custom-ease' })
-				.fromTo(titleSplit.lines, { yPercent: 100 }, { yPercent: 0, duration: 1.2, stagger: 0.1, ease: 'custom-ease' }, '-=0.4')
-				.fromTo(descSplit.lines, { yPercent: 100 }, { yPercent: 0, duration: 1.2, stagger: 0.1, ease: 'custom-ease' }, '-=1.0');
+				.fromTo(
+					heroBadge,
+					{ opacity: 0, y: 10 },
+					{ opacity: 1, y: 0, duration: 0.8, ease: 'custom-ease' }
+				)
+				.fromTo(
+					titleSplit.lines,
+					{ yPercent: 100 },
+					{ yPercent: 0, duration: 1.2, stagger: 0.1, ease: 'custom-ease' },
+					'-=0.4'
+				)
+				.fromTo(
+					descSplit.lines,
+					{ yPercent: 100 },
+					{ yPercent: 0, duration: 1.2, stagger: 0.1, ease: 'custom-ease' },
+					'-=1.0'
+				);
 			gsap.set([heroTitle, heroDesc], { opacity: 1 });
 
 			const blogCards = blogSection.querySelectorAll('.blog-card');
@@ -100,22 +160,13 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title={BLOG_TITLE}
+	description={BLOG_DESCRIPTION}
+	path="/blog"
+	keywords={BLOG_KEYWORDS}
+	schema={blogSchema}
+/>
 
 <Footer bind:footerText />
 
@@ -133,7 +184,7 @@
 
 			<div bind:this={heroBadge} class="mb-6 opacity-0">
 				<span
-					class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-3 py-1 text-xs font-medium tracking-wide uppercase"
+					class="text-gray-alpha-600 border-gray-alpha-200 px-3 py-1 text-xs font-medium tracking-wide rounded-full border uppercase"
 				>
 					Blog
 				</span>
@@ -150,8 +201,8 @@
 				bind:this={heroDesc}
 				class="text-gray-alpha-600 max-w-xl text-lg leading-relaxed md:text-xl text-pretty opacity-0"
 			>
-				Technical deep-dives, research findings, and perspectives on
-				nonprofit fundraising and AI donor intelligence.
+				Technical deep-dives, research findings, and perspectives on nonprofit fundraising and AI
+				donor intelligence.
 			</p>
 		</section>
 
@@ -161,29 +212,29 @@
 				{#each data.posts as post}
 					<a
 						href="/blog/{post.slug}"
-						class="blog-card group px-4 md:px-8 py-8 flex flex-col gap-3 opacity-0 transition-colors hover:bg-gray-alpha-50 cursor-pointer block no-underline"
+						class="blog-card group px-4 md:px-8 py-8 gap-3 hover:bg-gray-alpha-50 block flex cursor-pointer flex-col no-underline opacity-0 transition-colors"
 					>
-						<div class="flex items-center gap-3">
+						<div class="gap-3 flex items-center">
 							<span
-								class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+								class="text-gray-alpha-600 border-gray-alpha-200 px-2.5 py-0.5 text-xs font-medium rounded-full border"
 							>
 								{post.tag}
 							</span>
-							<span class="text-gray-alpha-400 text-xs">
+							<time class="text-gray-alpha-400 text-xs" datetime={post.date}>
 								{formatDate(post.date)}
-							</span>
+							</time>
 						</div>
-						<h3
+						<h2
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"
 						>
 							{post.title}
-						</h3>
+						</h2>
 						<p class="text-gray-alpha-600 max-w-2xl text-base leading-relaxed text-pretty">
 							{post.excerpt}
 						</p>
 						<div class="mt-1">
 							<span
-								class="text-gray-alpha-600 group-hover:text-foreground inline-flex items-center gap-1 text-sm font-medium transition-colors"
+								class="text-gray-alpha-600 group-hover:text-foreground gap-1 text-sm font-medium inline-flex items-center transition-colors"
 							>
 								Read more
 								<svg
@@ -192,7 +243,7 @@
 									height="14"
 									viewBox="0 0 24 24"
 									fill="none"
-									class="size-3.5 transition-transform group-hover:translate-x-0.5"
+									class="size-3.5 group-hover:translate-x-0.5 transition-transform"
 									aria-hidden="true"
 								>
 									<path
@@ -220,12 +271,12 @@
 				<p
 					class="text-gray-alpha-600 mb-8 max-w-xl text-lg leading-relaxed md:text-xl text-left text-pretty"
 				>
-					Try Rōmy on your own prospect list. See how purpose-built donor intelligence
-					compares to your current workflow.
+					Try Rōmy on your own prospect list. See how purpose-built donor intelligence compares to
+					your current workflow.
 				</p>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-3">
+			<div class="gap-3 flex flex-wrap items-center">
 				<Button onclick={() => contactModal.showWaitlist()} class="w-fit">
 					Learn More
 					<svg

@@ -12,10 +12,38 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Optional SEO overrides — metadata only, never rendered as body copy. */
+	seo_title: string;
+	seo_description: string;
+	keywords: string[];
+	updated: string;
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	/** Raw Markdoc/Markdown body, for llms-full.txt and feeds. */
+	markdown: string;
+	wordCount: number;
+	readingMinutes: number;
+}
+
+function toMeta(slug: string, data: Record<string, unknown>): PostMeta {
+	const str = (v: unknown) =>
+		typeof v === 'string' ? v : v instanceof Date ? v.toISOString().slice(0, 10) : '';
+	return {
+		slug,
+		title: str(data.title) || slug,
+		date: str(data.date),
+		excerpt: str(data.excerpt),
+		tag: str(data.tag),
+		has_benchmarks: Boolean(data.has_benchmarks),
+		seo_title: str(data.seo_title),
+		seo_description: str(data.seo_description),
+		keywords: Array.isArray(data.keywords)
+			? data.keywords.filter((k): k is string => typeof k === 'string')
+			: [],
+		updated: str(data.updated)
+	};
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +63,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -61,14 +82,14 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const transformed = Markdoc.transform(ast);
 		const html = Markdoc.renderers.html(transformed);
 
+		const wordCount = markdocSource.split(/\s+/).filter(Boolean).length;
+
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			...toMeta(slug, data),
+			content: html,
+			markdown: markdocSource.trim(),
+			wordCount,
+			readingMinutes: Math.max(1, Math.round(wordCount / 230))
 		};
 	} catch {
 		return null;
