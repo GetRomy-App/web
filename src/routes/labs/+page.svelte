@@ -9,6 +9,9 @@
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { PIF_HEADLINE } from '$lib/benchmarks';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { PIF_REPO } from '$lib/benchmarks';
+	import { ORG_ID, WEBSITE_ID, SITE_URL, breadcrumbLd } from '$lib/seo';
 
 	let { data } = $props();
 
@@ -223,22 +226,47 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	title="PIF-Bench v2: AI Prospect Research Benchmark for Nonprofits"
+	description="PIF-Bench v2 grades AI on 25 real nonprofit development tasks with 331 blind pass/fail checks. Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
+	socialDescription="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
+	path="/labs"
+	keywords={[
+		'AI prospect research benchmark',
+		'best AI for prospect research',
+		'ChatGPT for prospect research',
+		'Claude vs ChatGPT for fundraising',
+		'AI for nonprofit fundraising',
+		'donor research benchmark',
+		'PIF-Bench',
+		'nonprofit AI evaluation'
+	]}
+	jsonLd={[
+		{
+			'@type': 'CollectionPage',
+			'@id': `${SITE_URL}/labs#webpage`,
+			name: 'Rōmy Labs',
+			url: `${SITE_URL}/labs`,
+			description: "PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%.",
+			isPartOf: { '@id': WEBSITE_ID },
+			publisher: { '@id': ORG_ID }
+		},
+		{
+			'@type': 'Dataset',
+			name: 'PIF-Bench v2: AI on nonprofit development work',
+			description: "PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%.",
+			url: `${SITE_URL}/labs`,
+			sameAs: PIF_REPO,
+			creator: { '@id': ORG_ID },
+			keywords: ['prospect research', 'AI benchmark', 'nonprofit fundraising', 'LLM evaluation'],
+			isAccessibleForFree: true
+		},
+		breadcrumbLd([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Labs', path: '/labs' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

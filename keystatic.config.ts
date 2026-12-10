@@ -12,13 +12,28 @@ export default config({
 				title: fields.slug({ name: { label: 'Title' } }),
 				date: fields.date({ label: 'Date', validation: { isRequired: true } }),
 				excerpt: fields.text({ label: 'Excerpt', multiline: true }),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Search-result title, 40–55 characters, primary keyword first. " | Rōmy" is appended automatically. Falls back to Title.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Search-result snippet, 140–158 characters. Falls back to Excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Search keywords',
+					description: 'Lowercase search phrases, primary first.',
+					itemLabel: (props) => props.value
+				}),
 				tag: fields.select({
 					label: 'Tag',
 					options: [
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
 				}),

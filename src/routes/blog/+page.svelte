@@ -8,6 +8,8 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { BLOG_ID, ORG_ID, WEBSITE_ID, SITE_URL, absoluteUrl, breadcrumbLd, isoDate } from '$lib/seo';
 
 	let { data } = $props();
 
@@ -100,22 +102,47 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Nonprofit Fundraising & Prospect Research Blog"
+	description="Field notes and research on major gift fundraising, donor stewardship, prospect research and AI donor intelligence for small nonprofit development teams."
+	socialDescription="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'major gift fundraising',
+		'donor stewardship',
+		'prospect research',
+		'donor retention',
+		'AI for nonprofits',
+		'donor intelligence',
+		'fundraising insights'
+	]}
+	jsonLd={[
+		{
+			'@type': 'Blog',
+			'@id': BLOG_ID,
+			name: 'Rōmy Blog',
+			description:
+				'Field notes and research on major gift fundraising, donor stewardship, prospect research and AI donor intelligence for small nonprofits.',
+			url: `${SITE_URL}/blog`,
+			inLanguage: 'en-US',
+			isPartOf: { '@id': WEBSITE_ID },
+			publisher: { '@id': ORG_ID },
+			blogPost: data.posts.map((p) => ({
+				'@type': 'BlogPosting',
+				'@id': `${absoluteUrl('/blog/' + p.slug)}#article`,
+				headline: p.title.slice(0, 110),
+				url: absoluteUrl('/blog/' + p.slug),
+				datePublished: isoDate(p.date),
+				keywords: p.keywords.join(', ') || undefined
+			}))
+		},
+		breadcrumbLd([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -169,15 +196,15 @@
 							>
 								{post.tag}
 							</span>
-							<span class="text-gray-alpha-400 text-xs">
+							<time class="text-gray-alpha-400 text-xs" datetime={post.date}>
 								{formatDate(post.date)}
-							</span>
+							</time>
 						</div>
-						<h3
+						<h2
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"
 						>
 							{post.title}
-						</h3>
+						</h2>
 						<p class="text-gray-alpha-600 max-w-2xl text-base leading-relaxed text-pretty">
 							{post.excerpt}
 						</p>

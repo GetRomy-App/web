@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getPost, getAllPosts } from '$lib/content';
+import { getPost, getAllPosts, getRelatedPosts } from '$lib/content';
 import { error } from '@sveltejs/kit';
 
 export const prerender = true;
@@ -12,5 +12,10 @@ export async function entries() {
 export const load: PageServerLoad = async ({ params }) => {
 	const post = await getPost(params.slug);
 	if (!post || post.has_benchmarks) throw error(404, 'Post not found');
-	return { post };
+	const all = await getAllPosts();
+	const related = getRelatedPosts(
+		post,
+		all.filter((p) => !p.has_benchmarks)
+	);
+	return { post, related };
 };
