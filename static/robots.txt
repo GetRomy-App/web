@@ -1,4 +1,26 @@
+# Rōmy — https://getromy.app
+# Search engines and AI answer engines are welcome to crawl and cite everything public.
+
 User-agent: *
 Allow: /
+Disallow: /api/
+
+# AI search / answer engines, explicitly allowed so Rōmy can be cited in AI answers
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
 
 Sitemap: https://getromy.app/sitemap.xml

@@ -18,9 +18,29 @@ export default config({
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				has_benchmarks: fields.checkbox({
+					label: 'Has benchmarks (Labs post)',
+					defaultValue: false
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Search-result title, max 55 chars. " | Rōmy" is appended automatically.',
+					validation: { length: { max: 55 } }
+				}),
+				description: fields.text({
+					label: 'Meta description',
+					description: '140–158 characters. Plain summary with the main keyword early.',
+					multiline: true,
+					validation: { length: { max: 160 } }
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'SEO keywords',
+					itemLabel: (props) => props.value
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}

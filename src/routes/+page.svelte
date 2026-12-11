@@ -9,6 +9,48 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL, SOFTWARE_ID, ORG_ID, WEBSITE_ID, CORE_KEYWORDS } from '$lib/seo';
+
+	const description =
+		'Rōmy is AI prospect research and donor intelligence for small nonprofits: find major donors with wealth screening, giving history, and affinity signals, without enterprise contracts.';
+
+	const softwareLd = {
+		'@context': 'https://schema.org',
+		'@type': 'SoftwareApplication',
+		'@id': SOFTWARE_ID,
+		name: 'Rōmy',
+		alternateName: 'Romy',
+		url: SITE_URL,
+		applicationCategory: 'BusinessApplication',
+		applicationSubCategory: 'Nonprofit prospect research and donor intelligence',
+		operatingSystem: 'Web',
+		description:
+			'Rōmy helps small nonprofits find new major donors at a fraction of the cost of existing solutions. AI-powered prospect research with wealth indicators, giving history, and affinity signals.',
+		audience: { '@type': 'Audience', audienceType: 'Small nonprofit organizations and fundraisers' },
+		publisher: { '@id': ORG_ID },
+		screenshot: `${SITE_URL}/screenshot.png`,
+		featureList: [
+			'AI-powered donor prospect research',
+			'Wealth indicator screening',
+			'Giving history analysis',
+			'Affinity signal detection',
+			'Actionable donor profiles',
+			'No enterprise contracts required'
+		]
+	};
+
+	const homeLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		'@id': `${SITE_URL}/#webpage`,
+		url: `${SITE_URL}/`,
+		name: "Rōmy | AI Prospect Research for Small Nonprofits",
+		description,
+		isPartOf: { '@id': WEBSITE_ID },
+		about: { '@id': SOFTWARE_ID },
+		inLanguage: 'en-US'
+	};
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +83,21 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy | AI Prospect Research for Small Nonprofits"
+	{description}
+	path="/"
+	keywords={[
+		...CORE_KEYWORDS,
+		'wealth screening for small nonprofits',
+		'affordable prospect research',
+		'donor prospecting software',
+		'find major donors',
+		'nonprofit donor research'
+	]}
+	jsonLd={[softwareLd, homeLd]}
+/>
 
 <Footer bind:footerText />
 

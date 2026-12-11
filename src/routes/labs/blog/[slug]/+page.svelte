@@ -7,7 +7,21 @@
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { articleJsonLd } from '$lib/articleLd';
+	import { withBrand, isoDate, CORE_KEYWORDS } from '$lib/seo';
+
 	let { data } = $props();
+
+	const path = $derived(`/labs/blog/${data.post.slug}`);
+	const ogImage = $derived(`/og/labs/blog/${data.post.slug}.jpg`);
+	const published = $derived(isoDate(data.post.date));
+	const modified = $derived(
+		published && data.post.updated > published ? data.post.updated : published
+	);
+	const keywords = $derived(
+		data.post.keywords.length ? data.post.keywords : CORE_KEYWORDS.slice(0, 6)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +140,21 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={withBrand(data.post.seo_title)}
+	socialTitle={data.post.title}
+	description={data.post.description}
+	{path}
+	{keywords}
+	type="article"
+	image={ogImage}
+	imageAlt={data.post.title}
+	publishedTime={published}
+	modifiedTime={modified}
+	section={data.post.tag}
+	tags={keywords}
+	jsonLd={articleJsonLd(data.post, path, ogImage, { name: 'Labs', path: '/labs' })}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +182,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={data.post.date} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -269,6 +286,31 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related reading (internal links) -->
+			{#if data.related.length}
+				<nav
+					aria-labelledby="related-heading"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="related-heading" class="text-foreground text-xl font-medium tracking-tight mb-6">
+						Keep reading
+					</h2>
+					<ul class="flex flex-col gap-6">
+						{#each data.related as rel (rel.slug)}
+							<li>
+								<a href="/labs/blog/{rel.slug}" class="group no-underline flex flex-col gap-1">
+									<span class="text-gray-alpha-400 text-xs">{rel.tag}</span>
+									<span class="text-foreground group-hover:text-blue-700 text-lg font-medium tracking-tight transition-colors">
+										{rel.title}
+									</span>
+									<span class="text-gray-alpha-600 text-sm leading-relaxed">{rel.description}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
 			{/if}
 
 			<!-- Back link -->
