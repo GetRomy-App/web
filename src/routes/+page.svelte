@@ -9,6 +9,8 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { CORE_KEYWORDS, DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL, softwareSchema, WEBSITE_ID, ORG_ID, SOFTWARE_ID } from '$lib/seo';
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +43,28 @@
 		);
 	});
 </script>
+
+<Seo
+	title={DEFAULT_TITLE}
+	description={DEFAULT_DESCRIPTION}
+	path="/"
+	keywords={CORE_KEYWORDS}
+	schema={[
+		softwareSchema,
+		{
+			'@type': 'WebPage',
+			'@id': `${SITE_URL}/#webpage`,
+			url: `${SITE_URL}/`,
+			name: DEFAULT_TITLE,
+			description: DEFAULT_DESCRIPTION,
+			isPartOf: { '@id': WEBSITE_ID },
+			about: { '@id': SOFTWARE_ID },
+			publisher: { '@id': ORG_ID },
+			primaryImageOfPage: `${SITE_URL}/og-romy.jpg`,
+			inLanguage: 'en-US'
+		}
+	]}
+/>
 
 <Footer bind:footerText />
 

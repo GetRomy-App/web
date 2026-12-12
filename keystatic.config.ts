@@ -18,9 +18,24 @@ export default config({
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
-						{ label: 'Industry', value: 'Industry' }
+						{ label: 'Industry', value: 'Industry' },
+						{ label: 'Field Notes', value: 'Field Notes' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description:
+						'Search-result title, max ~60 chars. " | Rōmy" is appended automatically. Not shown on the page.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Search-result snippet, 140–158 chars. Falls back to the excerpt.',
+					multiline: true
+				}),
+				keywords: fields.text({
+					label: 'Keywords',
+					description: 'Comma-separated search phrases, primary keyword first.'
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
