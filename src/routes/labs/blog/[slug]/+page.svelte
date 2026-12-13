@@ -5,9 +5,27 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { articleSchema, isoDate, metaDescription, postKeywords, postTitle, CORE_KEYWORDS } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/labs/blog/${data.post.slug}`);
+	const description = $derived(metaDescription(data.post.excerpt));
+	const schema = $derived(
+		articleSchema({
+			title: data.post.title,
+			description,
+			path: postPath,
+			date: data.post.date,
+			tag: data.post.tag,
+			wordCount: data.post.wordCount,
+			type: 'TechArticle',
+			sectionName: 'Labs',
+			sectionPath: '/labs'
+		})
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +144,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={postTitle(data.post.title, data.post.tag, 'Rōmy Labs')}
+	{description}
+	path={postPath}
+	type="article"
+	keywords={[...postKeywords(data.post.tag), ...CORE_KEYWORDS.slice(0, 4)]}
+	publishedTime={isoDate(data.post.date)}
+	section={data.post.tag}
+	tags={postKeywords(data.post.tag)}
+	{schema}
+/>
 
 <Footer bind:footerText />
 

@@ -16,6 +16,40 @@ export interface PostMeta {
 
 export interface Post extends PostMeta {
 	content: string;
+	wordCount: number;
+}
+
+export interface PostSource extends PostMeta {
+	/** Raw Markdoc/Markdown body, without frontmatter. */
+	source: string;
+}
+
+function countWords(markdown: string): number {
+	return markdown
+		.replace(/\{%[^%]*%\}/g, ' ')
+		.replace(/[#*_>`[\]()]/g, ' ')
+		.split(/\s+/)
+		.filter(Boolean).length;
+}
+
+/** Raw post source for machine-readable feeds (llms-full.txt). */
+export async function getPostSource(slug: string): Promise<PostSource | null> {
+	const filePath = path.join(CONTENT_DIR, slug, 'index.mdoc');
+	try {
+		const raw = await fs.readFile(filePath, 'utf-8');
+		const { data, content } = matter(raw);
+		return {
+			slug,
+			title: data.title ?? slug,
+			date: data.date ?? '',
+			excerpt: data.excerpt ?? '',
+			tag: data.tag ?? '',
+			has_benchmarks: data.has_benchmarks ?? false,
+			source: content.trim()
+		};
+	} catch {
+		return null;
+	}
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -68,7 +102,8 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			content: html,
+			wordCount: countWords(markdocSource)
 		};
 	} catch {
 		return null;
