@@ -98,24 +98,50 @@
 			splits.forEach((s) => s.revert());
 		};
 	});
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { BLOG_ID, ORGANIZATION_ID, SITE_URL, breadcrumbs, isoDate } from '$lib/seo';
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Nonprofit Fundraising Blog: Major Gifts & Donor Retention"
+	description="The Rōmy blog on nonprofit fundraising: major gift strategy, donor retention and stewardship, planned giving, and AI prospect research for small development teams."
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'major gifts',
+		'donor retention',
+		'donor stewardship',
+		'prospect research',
+		'planned giving',
+		'small nonprofit fundraising',
+		'AI for nonprofits',
+		'donor intelligence'
+	]}
+	jsonLd={[
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Blog',
+			'@id': BLOG_ID,
+			name: 'Rōmy Blog',
+			url: `${SITE_URL}/blog`,
+			description:
+				'Field notes and research on nonprofit fundraising, major gifts, donor retention and AI prospect research.',
+			inLanguage: 'en-US',
+			publisher: { '@id': ORGANIZATION_ID },
+			blogPost: data.posts.map((p) => ({
+				'@type': 'BlogPosting',
+				headline: p.title,
+				url: `${SITE_URL}/blog/${p.slug}`,
+				datePublished: isoDate(p.date),
+				keywords: p.keywords.join(', ') || undefined
+			}))
+		},
+		breadcrumbs([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

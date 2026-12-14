@@ -5,9 +5,20 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { BLOG_ID, DEFAULT_OG_IMAGE, ORGANIZATION_ID, SITE_URL, breadcrumbs, isoDate } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	const postUrl = $derived(`${SITE_URL}${postPath}`);
+	const published = $derived(isoDate(data.post.date));
+	const readMinutes = $derived(Math.max(1, Math.round(data.post.wordCount / 230)));
+	// Search title: keyword-led SEO title when set, otherwise the editorial title.
+	const seoTitle = $derived(
+		data.post.seo_title ? `${data.post.seo_title}` : `${data.post.title} — Rōmy Blog`
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +136,46 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={data.post.seo_description || data.post.excerpt}
+	path={postPath}
+	type="article"
+	keywords={data.post.keywords}
+	publishedTime={published}
+	section={data.post.tag}
+	jsonLd={[
+		{
+			'@context': 'https://schema.org',
+			'@type': 'BlogPosting',
+			'@id': `${postUrl}#article`,
+			mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+			url: postUrl,
+			headline: data.post.title,
+			alternativeHeadline: data.post.seo_title || undefined,
+			description: data.post.seo_description || data.post.excerpt,
+			abstract: data.post.excerpt,
+			datePublished: published,
+			dateModified: published,
+			articleSection: data.post.tag,
+			keywords: data.post.keywords.join(', ') || undefined,
+			about: data.post.keywords.slice(0, 3).map((k) => ({ '@type': 'Thing', name: k })),
+			wordCount: data.post.wordCount,
+			timeRequired: `PT${readMinutes}M`,
+			inLanguage: 'en-US',
+			isAccessibleForFree: true,
+			image: DEFAULT_OG_IMAGE.url,
+			author: { '@id': ORGANIZATION_ID },
+			publisher: { '@id': ORGANIZATION_ID },
+			isPartOf: { '@id': BLOG_ID }
+		},
+		breadcrumbs([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path: postPath }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +203,10 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
+					<span class="text-gray-alpha-400 text-xs">· {readMinutes} min read</span>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +308,28 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related reading (internal links) -->
+			{#if data.related?.length}
+				<nav
+					aria-label="Related posts"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 class="text-foreground text-lg font-medium tracking-tight mb-4">Related reading</h2>
+					<ul class="flex flex-col gap-3">
+						{#each data.related as rel (rel.slug)}
+							<li>
+								<a
+									href="/blog/{rel.slug}"
+									class="text-gray-alpha-600 hover:text-foreground text-base transition-colors"
+								>
+									{rel.title}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
 			{/if}
 
 			<!-- Back link -->

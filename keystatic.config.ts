@@ -22,6 +22,21 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description:
+						'Search-result title, 45–60 characters, keyword first. Leave blank to use the post title.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Meta description, 140–158 characters. Leave blank to use the excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Keywords',
+					description: 'Target search phrases, most important first.',
+					itemLabel: (props) => props.value
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),
