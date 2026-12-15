@@ -16,6 +16,8 @@ export interface PostMeta {
 
 export interface Post extends PostMeta {
 	content: string;
+	/** Plain-text word count of the body (for schema.org wordCount / reading time). */
+	wordCount: number;
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -68,8 +70,19 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			content: html,
+			wordCount: markdocSource.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length
 		};
+	} catch {
+		return null;
+	}
+}
+
+/** Raw Markdoc/Markdown body (frontmatter stripped) — used for llms-full.txt. */
+export async function getPostSource(slug: string): Promise<string | null> {
+	try {
+		const raw = await fs.readFile(path.join(CONTENT_DIR, slug, 'index.mdoc'), 'utf-8');
+		return matter(raw).content.trim();
 	} catch {
 		return null;
 	}

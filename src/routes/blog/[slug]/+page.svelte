@@ -5,9 +5,58 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		SITE_URL,
+		ORG_ID,
+		WEBSITE_ID,
+		DEFAULT_OG_IMAGE,
+		LOGO_URL,
+		breadcrumbSchema,
+		isoDate,
+		metaDescription,
+		postKeywords
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	const published = $derived(isoDate(data.post.date));
+	const keywords = $derived(postKeywords(data.post.tag));
+	const schema = $derived([
+		{
+			'@type': 'BlogPosting',
+			'@id': `${SITE_URL}${postPath}#article`,
+			headline: data.post.title,
+			description: metaDescription(data.post.excerpt, 300),
+			abstract: data.post.excerpt,
+			url: `${SITE_URL}${postPath}`,
+			mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${postPath}` },
+			image: { '@type': 'ImageObject', url: DEFAULT_OG_IMAGE, width: 1200, height: 630 },
+			datePublished: published,
+			dateModified: published,
+			articleSection: data.post.tag,
+			keywords,
+			wordCount: data.post.wordCount,
+			timeRequired: `PT${Math.max(1, Math.round(data.post.wordCount / 230))}M`,
+			inLanguage: 'en-US',
+			isAccessibleForFree: true,
+			author: { '@type': 'Organization', '@id': ORG_ID, name: 'GetRomy LLC', url: SITE_URL },
+			publisher: {
+				'@type': 'Organization',
+				'@id': ORG_ID,
+				name: 'GetRomy LLC',
+				logo: { '@type': 'ImageObject', url: LOGO_URL }
+			},
+			isPartOf: { '@id': WEBSITE_ID }
+		},
+		breadcrumbSchema([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path: postPath }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +174,18 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.title} — Rōmy Blog"
+	description={data.post.excerpt}
+	path={postPath}
+	type="article"
+	{keywords}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={[data.post.tag, ...keywords.split(', ')]}
+	{schema}
+/>
 
 <Footer bind:footerText />
 

@@ -8,8 +8,36 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL, ORG_ID, WEBSITE_ID, breadcrumbSchema, isoDate, metaDescription } from '$lib/seo';
 
 	let { data } = $props();
+
+	const description =
+		'Field notes and research on major gift fundraising, prospect research, wealth screening, and donor stewardship for small nonprofit development teams — from the makers of Rōmy.';
+	const schema = $derived([
+		{
+			'@type': 'Blog',
+			'@id': `${SITE_URL}/blog#blog`,
+			url: `${SITE_URL}/blog`,
+			name: 'Rōmy Blog — Major Gift Fundraising, Prospect Research & Donor Stewardship',
+			description,
+			inLanguage: 'en-US',
+			isPartOf: { '@id': WEBSITE_ID },
+			publisher: { '@id': ORG_ID },
+			blogPost: data.posts.map((p: { slug: string; title: string; excerpt: string; date: string }) => ({
+				'@type': 'BlogPosting',
+				headline: p.title,
+				url: `${SITE_URL}/blog/${p.slug}`,
+				datePublished: isoDate(p.date),
+				description: metaDescription(p.excerpt)
+			}))
+		},
+		breadcrumbSchema([
+			{ name: 'Rōmy', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -100,22 +128,13 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Rōmy Blog — Major Gift Fundraising, Prospect Research & Donor Stewardship"
+	{description}
+	path="/blog"
+	keywords="major gift fundraising, prospect research, donor stewardship, small nonprofit fundraising, wealth screening, donor retention, major donor prospecting, nonprofit development, fundraising blog, donor intelligence"
+	{schema}
+/>
 
 <Footer bind:footerText />
 
