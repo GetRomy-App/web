@@ -73,8 +73,10 @@
 	<link rel="alternate" type="text/plain" title="LLM site guide" href="https://getromy.app/llms.txt" />
 
 	<!-- Structured Data (JSON-LD) -->
-	{@html jsonLdScript(organizationSchema)}
-	{@html jsonLdScript(websiteSchema)}
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON-LD is escaped by jsonLdScript -->
+		{@html jsonLdScript(organizationSchema)}
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON-LD is escaped by jsonLdScript -->
+		{@html jsonLdScript(websiteSchema)}
 </svelte:head>
 
 {@render children()}

@@ -116,6 +116,7 @@
 	<meta name="twitter:image:alt" content={imageAlt} />
 
 	{#each schema as item, i (i)}
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON-LD is escaped by jsonLdScript -->
 		{@html jsonLdScript(item)}
 	{/each}
 </svelte:head>
