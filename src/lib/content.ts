@@ -12,6 +12,22 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-result title (brand suffix is added by the page). Falls back to `title`. */
+	seo_title: string;
+	/** Search/AI snippet description (≤160 chars). Falls back to a trimmed `excerpt`. */
+	seo_description: string;
+	/** Target search phrases for the post. */
+	keywords: string[];
+}
+
+function seoFields(data: Record<string, unknown>) {
+	return {
+		seo_title: typeof data.seo_title === 'string' ? data.seo_title : '',
+		seo_description: typeof data.seo_description === 'string' ? data.seo_description : '',
+		keywords: Array.isArray(data.keywords)
+			? data.keywords.filter((k): k is string => typeof k === 'string' && k.trim() !== '')
+			: []
+	};
 }
 
 export interface Post extends PostMeta {
@@ -41,7 +57,8 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 				date: data.date ?? '',
 				excerpt: data.excerpt ?? '',
 				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
+				has_benchmarks: data.has_benchmarks ?? false,
+				...seoFields(data)
 			});
 		} catch {
 			// skip entries without index.mdoc
@@ -68,6 +85,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
+			...seoFields(data),
 			content: html
 		};
 	} catch {

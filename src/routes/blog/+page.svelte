@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import { ORGANIZATION_ID, WEBSITE_ID, SITE_URL, breadcrumbSchema, isoDate } from '$lib/seo';
 	import '../../app.css';
 	import { onMount } from 'svelte';
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
@@ -98,24 +100,45 @@
 			splits.forEach((s) => s.revert());
 		};
 	});
+
+	const blogSchema = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'Blog',
+		'@id': `${SITE_URL}/blog#blog`,
+		url: `${SITE_URL}/blog`,
+		name: 'Rōmy Blog',
+		description:
+			'Field notes and research on nonprofit fundraising, major gifts, donor stewardship and AI prospect research.',
+		inLanguage: 'en-US',
+		publisher: { '@id': ORGANIZATION_ID },
+		isPartOf: { '@id': WEBSITE_ID },
+		blogPost: data.posts.map((p) => ({
+			'@type': 'BlogPosting',
+			headline: p.title,
+			url: `${SITE_URL}/blog/${p.slug}`,
+			datePublished: isoDate(p.date),
+			description: p.seo_description || undefined
+		}))
+	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Nonprofit Fundraising Blog: Major Gifts & Donor Stewardship | Rōmy"
+	description="Field notes and research on nonprofit fundraising — major gift timing, donor stewardship, planned giving, board fundraising and AI prospect research for small development teams."
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'major gift fundraising',
+		'donor stewardship',
+		'prospect research',
+		'planned giving',
+		'donor retention',
+		'small nonprofit fundraising',
+		'development director tips',
+		'AI for nonprofits'
+	]}
+	schema={[blogSchema, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }])]}
+/>
 
 <Footer bind:footerText />
 

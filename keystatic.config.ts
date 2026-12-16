@@ -15,12 +15,26 @@ export default config({
 				tag: fields.select({
 					label: 'Tag',
 					options: [
+						{ label: 'Field Notes', value: 'Field Notes' },
 						{ label: 'Engineering', value: 'Engineering' },
 						{ label: 'Research', value: 'Research' },
 						{ label: 'Data Science', value: 'Data Science' },
 						{ label: 'Industry', value: 'Industry' }
 					],
 					defaultValue: 'Engineering'
+				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Search-result title, 35–55 chars. " | Rōmy Blog" is appended automatically.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Search / AI snippet, 130–158 chars, main keyword early.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Target keywords',
+					itemLabel: (props) => props.value
 				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
