@@ -5,6 +5,18 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import {
+		BLOG_ID,
+		CORE_KEYWORDS,
+		OG_IMAGE,
+		ORG_ID,
+		SITE_URL,
+		WEBSITE_ID,
+		breadcrumbLd,
+		clip,
+		isoDate
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
@@ -14,6 +26,57 @@
 	let articleHeader: HTMLElement;
 	let articleBody: HTMLElement;
 	let chartsSection: HTMLElement;
+
+	const path = $derived(`/blog/${data.post.slug}`);
+	const url = $derived(SITE_URL + path);
+	const seoTitle = $derived(data.post.seo_title || data.post.title);
+	const description = $derived(data.post.description || clip(data.post.excerpt));
+	const keywords = $derived(
+		data.post.keywords.length
+			? [...data.post.keywords, 'donor intelligence', 'nonprofit fundraising']
+			: [...CORE_KEYWORDS.slice(0, 6), data.post.tag.toLowerCase()]
+	);
+	const published = $derived(isoDate(data.post.date));
+	const modified = $derived(isoDate(data.post.updated) ?? published);
+	const schema = $derived([
+		{
+			'@type': 'BlogPosting',
+			'@id': `${url}#article`,
+			mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+			url,
+			headline: data.post.title,
+			alternativeHeadline: seoTitle !== data.post.title ? seoTitle : undefined,
+			name: seoTitle,
+			description,
+			abstract: data.post.summary || undefined,
+			image: { '@type': 'ImageObject', url: OG_IMAGE.url, width: OG_IMAGE.width, height: OG_IMAGE.height },
+			datePublished: published,
+			dateModified: modified,
+			author: { '@id': ORG_ID },
+			publisher: { '@id': ORG_ID },
+			isPartOf: { '@id': BLOG_ID },
+			articleSection: data.post.tag,
+			keywords: keywords.join(', '),
+			wordCount: data.post.wordCount,
+			timeRequired: `PT${data.post.readingMinutes}M`,
+			inLanguage: 'en-US',
+			isAccessibleForFree: true,
+			audience: { '@type': 'Audience', audienceType: 'Nonprofit fundraisers and development directors' }
+		},
+		{
+			'@type': 'Blog',
+			'@id': BLOG_ID,
+			name: 'Rōmy Blog',
+			url: `${SITE_URL}/blog`,
+			publisher: { '@id': ORG_ID },
+			isPartOf: { '@id': WEBSITE_ID }
+		},
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path }
+		])
+	]);
 
 	function formatDate(dateStr: string): string {
 		if (!dateStr) return '';
@@ -125,18 +188,18 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	{description}
+	{path}
+	type="article"
+	{keywords}
+	publishedTime={published}
+	modifiedTime={modified}
+	section={data.post.tag}
+	tags={data.post.keywords}
+	{schema}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +227,10 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
+					<span class="text-gray-alpha-400 text-xs">· {data.post.readingMinutes} min read</span>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +332,35 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			<!-- Related posts (internal linking) -->
+			{#if data.related.length}
+				<nav
+					aria-labelledby="related-heading"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="related-heading" class="text-foreground text-xl font-medium tracking-tight mb-6">
+						Keep reading
+					</h2>
+					<ul class="flex flex-col gap-6">
+						{#each data.related as rel}
+							<li>
+								<a href="/blog/{rel.slug}" class="group no-underline flex flex-col gap-1">
+									<span class="text-gray-alpha-400 text-xs">{rel.tag}</span>
+									<span
+										class="text-foreground text-lg font-medium tracking-tight group-hover:text-blue-700 transition-colors"
+									>
+										{rel.title}
+									</span>
+									{#if rel.description}
+										<span class="text-gray-alpha-600 text-sm leading-relaxed">{rel.description}</span>
+									{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
 			{/if}
 
 			<!-- Back link -->

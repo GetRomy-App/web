@@ -5,9 +5,58 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { OG_IMAGE, ORG_ID, SITE_URL, breadcrumbLd, clip, isoDate } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/labs/blog/${data.post.slug}`);
+	const url = $derived(SITE_URL + path);
+	const seoTitle = $derived(data.post.seo_title || data.post.title);
+	const description = $derived(data.post.description || clip(data.post.excerpt));
+	const keywords = $derived(
+		data.post.keywords.length
+			? data.post.keywords
+			: [
+					'AI prospect research benchmark',
+					'PIF-Bench',
+					'donor research AI comparison',
+					'AI for nonprofit fundraising',
+					'ChatGPT vs Claude vs Gemini',
+					'prospect research tool'
+				]
+	);
+	const published = $derived(isoDate(data.post.date));
+	const modified = $derived(isoDate(data.post.updated) ?? published);
+	const schema = $derived([
+		{
+			'@type': ['TechArticle', 'ScholarlyArticle'],
+			'@id': `${url}#article`,
+			mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+			url,
+			headline: data.post.title,
+			description,
+			abstract: data.post.summary || data.post.excerpt,
+			image: OG_IMAGE.url,
+			datePublished: published,
+			dateModified: modified,
+			author: { '@id': ORG_ID },
+			publisher: { '@id': ORG_ID },
+			articleSection: data.post.tag,
+			keywords: keywords.join(', '),
+			wordCount: data.post.wordCount,
+			inLanguage: 'en-US',
+			isAccessibleForFree: true,
+			citation: PIF_REPO,
+			isBasedOn: { '@type': 'Dataset', name: PIF_VERSION, url: PIF_REPO, creator: { '@id': ORG_ID } }
+		},
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path }
+		])
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +175,18 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	{description}
+	{path}
+	type="article"
+	{keywords}
+	publishedTime={published}
+	modifiedTime={modified}
+	section={data.post.tag}
+	tags={keywords}
+	{schema}
+/>
 
 <Footer bind:footerText />
 
