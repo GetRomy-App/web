@@ -9,6 +9,32 @@
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { PIF_HEADLINE } from '$lib/benchmarks';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import { ORG_ID, WEBSITE_ID, absoluteUrl, breadcrumbs, jsonLd } from '$lib/seo';
+
+	const labsGraph = {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'CollectionPage',
+				'@id': `${absoluteUrl('/labs')}#webpage`,
+				url: absoluteUrl('/labs'),
+				name: 'Rōmy Labs — PIF-Bench v2',
+				description:
+					'An open, rubric-graded benchmark of AI systems on nonprofit development and prospect research work.',
+				isPartOf: { '@id': WEBSITE_ID },
+				publisher: { '@id': ORG_ID },
+				about: [
+					{ '@type': 'Thing', name: 'AI benchmark' },
+					{ '@type': 'Thing', name: 'Prospect research' },
+					{ '@type': 'Thing', name: 'Nonprofit fundraising' }
+				]
+			},
+			breadcrumbs([
+				{ name: 'Home', path: '/' },
+				{ name: 'Labs', path: '/labs' }
+			])
+		]
+	};
 
 	let { data } = $props();
 
@@ -238,6 +264,8 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content="https://getromy.app/labs" />
 	<link rel="canonical" href="https://getromy.app/labs" />
+	<meta name="twitter:title" content="Rōmy Labs — PIF-Bench v2" />
+	{@html jsonLd(labsGraph)}
 </svelte:head>
 
 <Footer bind:footerText />

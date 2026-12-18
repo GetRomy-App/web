@@ -22,6 +22,19 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Search-result title, 45–62 characters. " — Rōmy" is appended automatically.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Meta description, 140–158 characters. Falls back to a trimmed excerpt.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Target keywords',
+					itemLabel: (props) => props.value
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

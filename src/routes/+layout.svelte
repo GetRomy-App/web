@@ -5,6 +5,20 @@
 	import { gsap, ScrollTrigger, registerGsap } from '$lib/gsap';
 	import ContactModal from '$lib/components/ui/ContactModal.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
+	import {
+		SITE_URL,
+		SITE_NAME,
+		ORG_NAME,
+		ORG_ID,
+		WEBSITE_ID,
+		LOGO_URL,
+		OG_IMAGE,
+		OG_IMAGE_WIDTH,
+		OG_IMAGE_HEIGHT,
+		TWITTER_HANDLE,
+		CORE_TOPICS,
+		jsonLd
+	} from '$lib/seo';
 
 	let { children } = $props();
 
@@ -37,23 +51,43 @@
 		else lenis.start();
 	});
 
-	const title = 'Rōmy — Donor Intelligence for Small Nonprofits';
-	const description =
-		'Rōmy helps small nonprofits find new major donors at a fraction of the cost of existing solutions. AI-powered prospect research, wealth indicators, and giving history — at a price built for small teams.';
-	const url = 'https://getromy.app/';
+	// Site-wide entity graph only. Page-specific title, description, canonical and
+	// og:url belong in each page's own head block, never in this layout, or every
+	// URL on the site would claim to be the homepage.
+	const siteGraph = {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'Organization',
+				'@id': ORG_ID,
+				name: ORG_NAME,
+				alternateName: [SITE_NAME, 'Romy', 'GetRomy'],
+				url: SITE_URL,
+				logo: { '@type': 'ImageObject', url: LOGO_URL },
+				description:
+					'GetRomy LLC builds Rōmy, an AI donor intelligence and prospect research platform for small nonprofits.',
+				knowsAbout: CORE_TOPICS,
+				contactPoint: {
+					'@type': 'ContactPoint',
+					email: 'solomon@getromy.app',
+					contactType: 'sales'
+				},
+				sameAs: ['https://x.com/RomyFindsMoney', 'https://github.com/GetRomy-App']
+			},
+			{
+				'@type': 'WebSite',
+				'@id': WEBSITE_ID,
+				name: SITE_NAME,
+				alternateName: 'Romy',
+				url: SITE_URL,
+				inLanguage: 'en-US',
+				publisher: { '@id': ORG_ID }
+			}
+		]
+	};
 </script>
 
 <svelte:head>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-
-	<title>{title}</title>
-	<meta name="title" content={title} />
-	<meta name="description" content={description} />
-	<meta
-		name="keywords"
-		content="nonprofit donor intelligence, fundraising software, prospect research tool, donor discovery platform, wealth screening, giving history, AI donor research, nonprofit fundraising, major donor prospecting, small nonprofit tools, donor management, philanthropy intelligence, fundraising CRM, nonprofit technology, donor wealth indicators"
-	/>
 	<meta name="author" content="GetRomy LLC" />
 	<meta
 		name="robots"
@@ -61,22 +95,29 @@
 	/>
 	<meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)" />
 	<meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)" />
+	<meta name="application-name" content="Rōmy" />
+	<meta name="apple-mobile-web-app-title" content="Rōmy" />
 
-	<!-- Open Graph -->
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={url} />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
+	<!-- Open Graph (site-wide defaults; each page sets title/description/url/type) -->
 	<meta property="og:site_name" content="Rōmy" />
 	<meta property="og:locale" content="en_US" />
+	<meta property="og:image" content={OG_IMAGE} />
+	<meta property="og:image:secure_url" content={OG_IMAGE} />
+	<meta property="og:image:type" content="image/jpeg" />
+	<meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+	<meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+	<meta property="og:image:alt" content="Rōmy — AI donor intelligence for small nonprofits" />
 
-	<!-- Twitter -->
-	<meta name="twitter:card" content="summary" />
-	<meta name="twitter:site" content="@RomyFindsMoney" />
-	<meta name="twitter:creator" content="@RomyFindsMoney" />
-	<meta name="twitter:url" content={url} />
-	<meta name="twitter:title" content={title} />
-	<meta name="twitter:description" content={description} />
+	<!-- Twitter / X (falls back to each page's og:title / og:description) -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:site" content={TWITTER_HANDLE} />
+	<meta name="twitter:creator" content={TWITTER_HANDLE} />
+	<meta name="twitter:image" content={OG_IMAGE} />
+	<meta name="twitter:image:alt" content="Rōmy — AI donor intelligence for small nonprofits" />
+
+	<!-- Feeds & machine-readable summaries (RSS readers, AI answer engines) -->
+	<link rel="alternate" type="application/rss+xml" title="Rōmy Blog" href="/blog/rss.xml" />
+	<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 
 	<!-- Performance -->
 	<link
@@ -96,53 +137,8 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 	<link rel="manifest" href="/site.webmanifest" />
 
-	<link rel="canonical" href={url} />
-
 	<!-- Structured Data (JSON-LD) -->
-	{@html `<script type="application/ld+json">${JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'SoftwareApplication',
-		name: 'Rōmy',
-		url: 'https://getromy.app',
-		applicationCategory: 'BusinessApplication',
-		operatingSystem: 'macOS, Windows, Linux',
-		description:
-			'Rōmy helps small nonprofits find new major donors at a fraction of the cost of existing solutions. AI-powered prospect research with wealth indicators, giving history, and affinity signals.',
-		offers: {
-			'@type': 'Offer',
-			price: '0',
-			priceCurrency: 'USD',
-			availability: 'https://schema.org/InStock'
-		},
-		publisher: {
-			'@type': 'Organization',
-			name: 'GetRomy LLC',
-			url: 'https://getromy.app'
-		},
-		featureList: [
-			'AI-powered donor prospect research',
-			'Wealth indicator screening',
-			'Giving history analysis',
-			'Affinity signal detection',
-			'Actionable donor profiles',
-			'No enterprise contracts required'
-		]
-	})}</script>`}
-
-	{@html `<script type="application/ld+json">${JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'Organization',
-		name: 'GetRomy LLC',
-		url: 'https://getromy.app',
-		logo: 'https://getromy.app/icon-logo.png',
-		description: 'Donor intelligence platform for small nonprofits',
-		contactPoint: {
-			'@type': 'ContactPoint',
-			email: 'solomon@getromy.app',
-			contactType: 'sales'
-		},
-		sameAs: ['https://x.com/RomyFindsMoney', 'https://github.com/GetRomy-App']
-	})}</script>`}
+	{@html jsonLd(siteGraph)}
 </svelte:head>
 
 {@render children()}

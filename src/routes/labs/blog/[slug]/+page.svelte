@@ -5,9 +5,35 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import { absoluteUrl, articleGraph, jsonLd, metaDescription, toIsoDate } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const url = $derived(absoluteUrl(`/labs/blog/${data.post.slug}`));
+	const seoTitle = $derived(`${data.post.seo_title || data.post.title} — Rōmy Labs`);
+	const description = $derived(data.post.seo_description || metaDescription(data.post.excerpt));
+	const keywords = $derived(
+		[...data.post.keywords, data.post.tag.toLowerCase(), 'nonprofit fundraising', 'prospect research']
+			.filter((k, i, a) => k && a.indexOf(k) === i)
+			.join(', ')
+	);
+	const published = $derived(toIsoDate(data.post.date) ?? '');
+	const modified = $derived(toIsoDate(data.post.updated) ?? published);
+	const graph = $derived(
+		articleGraph({
+			path: `/labs/blog/${data.post.slug}`,
+			title: data.post.title,
+			description,
+			date: data.post.date,
+			updated: data.post.updated,
+			tag: data.post.tag,
+			keywords: data.post.keywords,
+			wordCount: data.post.wordCount,
+			section: { name: 'Labs', path: '/labs' },
+			type: 'TechArticle'
+		})
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -127,16 +153,26 @@
 </script>
 
 <svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
+	<title>{seoTitle}</title>
+	<meta name="title" content={seoTitle} />
+	<meta name="description" content={description} />
+	<meta name="keywords" content={keywords} />
+	<link rel="canonical" href={url} />
 	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
+	<meta property="og:url" content={url} />
+	<meta property="og:title" content={data.post.title} />
+	<meta property="og:description" content={description} />
+	<meta property="article:published_time" content={published} />
+	<meta property="article:modified_time" content={modified} />
 	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
+	<meta property="article:author" content="GetRomy LLC" />
+	<meta property="article:publisher" content="https://getromy.app" />
+	{#each data.post.keywords as kw}
+		<meta property="article:tag" content={kw} />
+	{/each}
+	<meta name="twitter:title" content={data.post.title} />
+	<meta name="twitter:description" content={description} />
+	{@html jsonLd(graph)}
 </svelte:head>
 
 <Footer bind:footerText />
@@ -165,9 +201,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time class="text-gray-alpha-400 text-xs" datetime={data.post.date}>
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
