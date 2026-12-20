@@ -5,9 +5,36 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { graph, articleSchema, breadcrumbSchema, postKeywords, isoDate, BLOG_ID } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	// Keep <title> near Google's ~60-char display width: drop the suffix on long titles.
+	const seoTitle = $derived(
+		data.post.title.length > 45 ? data.post.title : `${data.post.title} | Rōmy Blog`
+	);
+	const seoKeywords = $derived(postKeywords(data.post.tag));
+	const seoJsonLd = $derived(
+		graph(
+			articleSchema({
+				title: data.post.title,
+				description: data.post.excerpt,
+				path: postPath,
+				date: data.post.date,
+				tag: data.post.tag,
+				wordCount: data.post.wordCount,
+				isPartOf: BLOG_ID
+			}),
+			breadcrumbSchema([
+				{ name: 'Home', path: '/' },
+				{ name: 'Blog', path: '/blog' },
+				{ name: data.post.title, path: postPath }
+			])
+		)
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +152,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={data.post.excerpt}
+	path={postPath}
+	type="article"
+	keywords={seoKeywords}
+	publishedTime={isoDate(data.post.date)}
+	section={data.post.tag}
+	tags={seoKeywords.slice(0, 6)}
+	jsonLd={seoJsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -150,7 +176,7 @@
 				bind:this={articleHeader}
 				class="pt-48 md:pt-48 pb-12 px-4 md:px-8 border-gray-alpha-100 border-b max-w-3xl mx-auto"
 			>
-				<div class="post-meta mb-6 flex items-center gap-3 opacity-0">
+				<div class="post-meta mb-6 flex flex-wrap items-center gap-3 opacity-0">
 					<a
 						href="/blog"
 						class="text-gray-alpha-600 hover:text-foreground inline-flex items-center gap-1 text-sm font-medium transition-colors no-underline"
@@ -164,9 +190,10 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={data.post.date} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
+					<span class="text-gray-alpha-400 text-xs">· {data.post.readingMinutes} min read</span>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

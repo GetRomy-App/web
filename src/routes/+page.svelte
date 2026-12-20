@@ -9,6 +9,27 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { graph, softwareSchema, CORE_KEYWORDS, SITE, ORG_ID, WEBSITE_ID, SOFTWARE_ID } from '$lib/seo';
+
+	const seoTitle = 'Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits';
+	const seoDescription =
+		'Find your next major donor. Rōmy is AI prospect research for small nonprofits: wealth indicators, giving history and affinity signals in one donor profile — no enterprise contract, at a fraction of the cost of existing solutions.';
+	const seoJsonLd = graph(
+		{
+			'@type': 'WebPage',
+			'@id': `${SITE}/#webpage`,
+			url: `${SITE}/`,
+			name: seoTitle,
+			description: seoDescription,
+			isPartOf: { '@id': WEBSITE_ID },
+			about: { '@id': SOFTWARE_ID },
+			publisher: { '@id': ORG_ID },
+			primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}/og-image.jpg` },
+			inLanguage: 'en-US'
+		},
+		softwareSchema()
+	);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +62,14 @@
 		);
 	});
 </script>
+
+<Seo
+	title={seoTitle}
+	description={seoDescription}
+	path="/"
+	keywords={CORE_KEYWORDS}
+	jsonLd={seoJsonLd}
+/>
 
 <Footer bind:footerText />
 

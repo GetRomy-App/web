@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import matter from 'gray-matter';
-import Markdoc from '@markdoc/markdoc';
+import Markdoc, { type Config as MarkdocConfig, type Node as MarkdocNode } from '@markdoc/markdoc';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'posts');
 
@@ -16,6 +16,67 @@ export interface PostMeta {
 
 export interface Post extends PostMeta {
 	content: string;
+	/** Raw Markdoc body (frontmatter stripped) — used for llms-full.txt. */
+	source: string;
+	wordCount: number;
+	readingMinutes: number;
+}
+
+function slugify(input: string): string {
+	return input
+		.toLowerCase()
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^a-z0-9\s-]/g, '')
+		.trim()
+		.replace(/\s+/g, '-')
+		.replace(/-+/g, '-');
+}
+
+function extractText(node: unknown): string {
+	if (typeof node === 'string') return node;
+	if (Array.isArray(node)) return node.map(extractText).join('');
+	if (node && typeof node === 'object') {
+		const tag = node as { children?: unknown };
+		if (Array.isArray(tag.children)) return tag.children.map(extractText).join('');
+	}
+	return '';
+}
+
+/**
+ * Headings get stable `id`s (deep links / AI-answer citations to a section).
+ * The post template renders the title as the page's only <h1>, so an in-body
+ * `# Title` heading is dropped here instead of being hidden with CSS — one H1
+ * per page, and no hidden duplicate text.
+ */
+function markdocConfig(): MarkdocConfig {
+	const used = new Map<string, number>();
+	return {
+		nodes: {
+			heading: {
+				...Markdoc.nodes.heading,
+				transform(node: MarkdocNode, config: MarkdocConfig) {
+					const attributes = node.transformAttributes(config);
+					const children = node.transformChildren(config);
+					const level = node.attributes.level as number;
+					if (level === 1) return null;
+					const base = slugify(extractText(children)) || 'section';
+					const n = used.get(base) ?? 0;
+					used.set(base, n + 1);
+					const id = n ? `${base}-${n}` : base;
+					return new Markdoc.Tag(`h${level}`, { ...attributes, id }, children);
+				}
+			}
+		}
+	};
+}
+
+function countWords(markdown: string): number {
+	return markdown
+		.replace(/\{%[\s\S]*?%\}/g, ' ')
+		.replace(/[#>*_`|[\]()-]/g, ' ')
+		.split(/\s+/)
+		.filter(Boolean).length;
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -58,8 +119,9 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const { data, content: markdocSource } = matter(raw);
 
 		const ast = Markdoc.parse(markdocSource);
-		const transformed = Markdoc.transform(ast);
+		const transformed = Markdoc.transform(ast, markdocConfig());
 		const html = Markdoc.renderers.html(transformed);
+		const wordCount = countWords(markdocSource);
 
 		return {
 			slug,
@@ -68,7 +130,10 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			content: html,
+			source: markdocSource.trim(),
+			wordCount,
+			readingMinutes: Math.max(1, Math.round(wordCount / 230))
 		};
 	} catch {
 		return null;

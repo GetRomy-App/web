@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import { graph, breadcrumbSchema } from '$lib/seo';
 	import '../../app.css';
 	import { onMount } from 'svelte';
 	import { gsap } from '$lib/gsap';
@@ -130,19 +132,19 @@
 	});
 </script>
 
+<Seo
+	title="Rōmy Status: Live Uptime & Incident History"
+	description="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
+	path="/status"
+	jsonLd={graph(
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Status', path: '/status' }
+		])
+	)}
+/>
 <svelte:head>
-	<title>Status — Rōmy</title>
-	<meta name="title" content="Status — Rōmy" />
-	<meta
-		name="description"
-		content="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
-	/>
-	<meta name="robots" content="index, follow" />
-	<meta property="og:title" content="Status — Rōmy" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/status" />
-	<meta property="og:description" content="Live operational status and uptime history for Rōmy." />
-	<link rel="canonical" href="https://getromy.app/status" />
+	<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin="anonymous" />
 </svelte:head>
 
 <Footer bind:footerText />
