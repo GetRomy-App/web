@@ -2,10 +2,11 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getAllPosts } from '$lib/content';
 import { getAllLegalPages } from '$lib/legal';
+import { SITE_URL } from '$lib/seo';
 
 export const prerender = true;
 
-const SITE = 'https://getromy.app';
+const SITE = SITE_URL;
 
 interface Entry {
 	path: string;

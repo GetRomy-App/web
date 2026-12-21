@@ -9,6 +9,61 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { CORE_KEYWORDS, ORGANIZATION_ID, SITE_URL, SOFTWARE_ID, WEBSITE_ID, graph } from '$lib/seo';
+
+	const description =
+		'Rōmy is AI prospect research for small nonprofits: wealth screening, giving history and affinity signals to find new major donors at a fraction of the cost.';
+
+	const jsonLd = [
+		graph(
+			{
+				'@type': 'WebPage',
+				'@id': `${SITE_URL}/#webpage`,
+				url: `${SITE_URL}/`,
+				name: 'Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits',
+				description,
+				isPartOf: { '@id': WEBSITE_ID },
+				about: { '@id': SOFTWARE_ID },
+				publisher: { '@id': ORGANIZATION_ID },
+				primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_URL}/og-image.jpg` },
+				inLanguage: 'en-US'
+			},
+			{
+				'@type': 'SoftwareApplication',
+				'@id': SOFTWARE_ID,
+				name: 'Rōmy',
+				alternateName: 'Romy',
+				url: SITE_URL,
+				applicationCategory: 'BusinessApplication',
+				applicationSubCategory: 'Donor prospect research and wealth screening',
+				operatingSystem: 'Web browser (macOS, Windows, Linux)',
+				description:
+					'Rōmy helps small nonprofits find new major donors at a fraction of the cost of existing solutions. AI-powered prospect research with wealth indicators, giving history, and affinity signals.',
+				audience: {
+					'@type': 'Audience',
+					audienceType: 'Small nonprofits, development directors, major gift officers and prospect researchers'
+				},
+				screenshot: `${SITE_URL}/screenshot.png`,
+				image: `${SITE_URL}/og-image.jpg`,
+				offers: {
+					'@type': 'Offer',
+					price: '0',
+					priceCurrency: 'USD',
+					availability: 'https://schema.org/InStock'
+				},
+				publisher: { '@id': ORGANIZATION_ID },
+				featureList: [
+					'AI-powered donor prospect research',
+					'Wealth indicator screening',
+					'Giving history analysis',
+					'Affinity signal detection',
+					'Actionable donor profiles with connection points, giving capacity and outreach angles',
+					'No enterprise contracts or per-seat licensing'
+				]
+			}
+		)
+	];
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +96,21 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy — AI Donor Intelligence & Prospect Research for Small Nonprofits"
+	{description}
+	path="/"
+	keywords={[
+		...CORE_KEYWORDS,
+		'donor research tool',
+		'find major donors',
+		'affordable wealth screening',
+		'donor prospect research for small nonprofits',
+		'AI for fundraising'
+	]}
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 

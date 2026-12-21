@@ -5,9 +5,69 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		CORE_KEYWORDS,
+		ORGANIZATION_ID,
+		SITE_URL,
+		WEBSITE_ID,
+		breadcrumbLd,
+		graph,
+		isoDate
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/labs/blog/${data.post.slug}`);
+	const postUrl = $derived(`${SITE_URL}${postPath}`);
+	const seoTitle = $derived(data.post.seo_title || data.post.title);
+	const published = $derived(isoDate(data.post.date));
+	const postKeywords = $derived([
+		...data.post.keywords,
+		...CORE_KEYWORDS.slice(0, 4),
+		data.post.tag.toLowerCase()
+	]);
+
+	const jsonLd = $derived([
+		graph(
+			{
+				'@type': 'TechArticle',
+				'@id': `${postUrl}#article`,
+				mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+				url: postUrl,
+				headline: data.post.title,
+				alternativeHeadline: data.post.seo_title || undefined,
+				description: data.post.seo_description,
+				abstract: data.post.excerpt || undefined,
+				image: {
+					'@type': 'ImageObject',
+					url: `${SITE_URL}/og-image.jpg`,
+					width: 1920,
+					height: 1080
+				},
+				datePublished: published,
+				dateModified: published,
+				author: { '@id': ORGANIZATION_ID },
+				publisher: { '@id': ORGANIZATION_ID },
+				isPartOf: { '@id': WEBSITE_ID },
+				articleSection: data.post.tag,
+				keywords: postKeywords.join(', '),
+				wordCount: data.post.word_count,
+				inLanguage: 'en-US',
+				isAccessibleForFree: true,
+				speakable: {
+					'@type': 'SpeakableSpecification',
+					cssSelector: ['article header h1', '.article-content p:first-of-type']
+				}
+			},
+			breadcrumbLd([
+				{ name: 'Home', path: '/' },
+				{ name: 'Labs', path: '/labs' },
+				{ name: data.post.title, path: postPath }
+			])
+		)
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +186,19 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={data.post.seo_description}
+	path={postPath}
+	type="article"
+	keywords={postKeywords}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={data.post.keywords}
+	feeds={[{ title: 'Rōmy Blog', href: '/blog/rss.xml' }]}
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -165,9 +226,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={published} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">

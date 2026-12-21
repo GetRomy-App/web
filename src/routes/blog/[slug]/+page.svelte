@@ -1,13 +1,74 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import '../../../app.css';
 	import { onMount } from 'svelte';
 	import { gsap, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		BLOG_ID,
+		CORE_KEYWORDS,
+		ORGANIZATION_ID,
+		SITE_URL,
+		breadcrumbLd,
+		graph,
+		isoDate
+	} from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const postPath = $derived(`/blog/${data.post.slug}`);
+	const postUrl = $derived(`${SITE_URL}${postPath}`);
+	const seoTitle = $derived(data.post.seo_title || data.post.title);
+	const published = $derived(isoDate(data.post.date));
+	const postKeywords = $derived([
+		...data.post.keywords,
+		...CORE_KEYWORDS.slice(0, 4),
+		data.post.tag.toLowerCase()
+	]);
+
+	const jsonLd = $derived([
+		graph(
+			{
+				'@type': 'BlogPosting',
+				'@id': `${postUrl}#article`,
+				mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+				url: postUrl,
+				headline: data.post.title,
+				alternativeHeadline: data.post.seo_title || undefined,
+				description: data.post.seo_description,
+				abstract: data.post.excerpt || undefined,
+				image: {
+					'@type': 'ImageObject',
+					url: `${SITE_URL}/og-image.jpg`,
+					width: 1920,
+					height: 1080
+				},
+				datePublished: published,
+				dateModified: published,
+				author: { '@id': ORGANIZATION_ID },
+				publisher: { '@id': ORGANIZATION_ID },
+				isPartOf: { '@id': BLOG_ID },
+				articleSection: data.post.tag,
+				keywords: postKeywords.join(', '),
+				wordCount: data.post.word_count,
+				inLanguage: 'en-US',
+				isAccessibleForFree: true,
+				speakable: {
+					'@type': 'SpeakableSpecification',
+					cssSelector: ['article header h1', '.article-content p:first-of-type']
+				}
+			},
+			breadcrumbLd([
+				{ name: 'Home', path: '/' },
+				{ name: 'Blog', path: '/blog' },
+				{ name: data.post.title, path: postPath }
+			])
+		)
+	]);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +186,19 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={seoTitle}
+	description={data.post.seo_description}
+	path={postPath}
+	type="article"
+	keywords={postKeywords}
+	publishedTime={published}
+	modifiedTime={published}
+	section={data.post.tag}
+	tags={data.post.keywords}
+	feeds={[{ title: 'Rōmy Blog', href: '/blog/rss.xml' }]}
+	{jsonLd}
+/>
 
 <Footer bind:footerText />
 
@@ -164,9 +226,9 @@
 					<span class="text-gray-alpha-600 border-gray-alpha-200 rounded-full border px-2.5 py-0.5 text-xs font-medium">
 						{data.post.tag}
 					</span>
-					<span class="text-gray-alpha-400 text-xs">
+					<time datetime={published} class="text-gray-alpha-400 text-xs">
 						{formatDate(data.post.date)}
-					</span>
+					</time>
 				</div>
 
 				<h1 class="text-foreground text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
@@ -268,6 +330,34 @@
 						</div>
 					</div>
 				</div>
+			{/if}
+
+			{#if data.related.length}
+				<!-- Related posts (internal linking) -->
+				<aside
+					aria-labelledby="keep-reading"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="keep-reading" class="text-foreground text-xl font-medium tracking-tight mb-6">
+						Keep reading
+					</h2>
+					<ul class="flex flex-col gap-5">
+						{#each data.related as rel (rel.slug)}
+							<li>
+								<a href={resolve('/blog/[slug]', { slug: rel.slug })} class="group block no-underline">
+									<span
+										class="text-foreground group-hover:text-blue-700 text-base font-medium tracking-tight transition-colors"
+									>
+										{rel.title}
+									</span>
+									<span class="text-gray-alpha-400 mt-1 block text-xs">
+										{rel.tag} · <time datetime={isoDate(rel.date)}>{formatDate(rel.date)}</time>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</aside>
 			{/if}
 
 			<!-- Back link -->
