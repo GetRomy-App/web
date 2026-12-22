@@ -1,30 +1,20 @@
 {
 	"schemaVersion": 2,
-	"generatedAt": "2026-12-22T19:07:18.653Z",
+	"generatedAt": "2026-12-22T23:48:33.203Z",
 	"degradedThresholdMs": 6000,
 	"services": {
 		"app": {
 			"lastCheck": {
-				"t": 1797966438654,
+				"t": 1797983313205,
 				"ok": true,
 				"status": 200,
-				"ms": 1062,
+				"ms": 1171,
 				"error": null,
 				"h": "ok",
 				"err": 0,
 				"errT": 25
 			},
 			"recent": [
-				{
-					"t": 1792334868205,
-					"ok": true,
-					"status": 200,
-					"ms": 2004,
-					"error": null,
-					"h": "ok",
-					"err": 1,
-					"errT": 25
-				},
 				{
 					"t": 1792344916819,
 					"ok": true,
@@ -2414,6 +2404,16 @@
 					"h": "ok",
 					"err": 0,
 					"errT": 25
+				},
+				{
+					"t": 1797983313205,
+					"ok": true,
+					"status": 200,
+					"ms": 1171,
+					"error": null,
+					"h": "ok",
+					"err": 0,
+					"errT": 25
 				}
 			],
 			"daily": {
@@ -2952,27 +2952,21 @@
 					"sumMs": 4275
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 3717
+					"sumMs": 4888
 				}
 			}
 		},
 		"app:database": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 10,
+				"ms": 20,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 34,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -3325,6 +3319,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 10,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 20,
 					"error": null
 				}
 			],
@@ -3864,27 +3864,21 @@
 					"sumMs": 105
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 25
+					"sumMs": 45
 				}
 			}
 		},
 		"app:cache": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 25,
+				"ms": 23,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 45,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -4237,6 +4231,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 25,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 23,
 					"error": null
 				}
 			],
@@ -4776,27 +4776,21 @@
 					"sumMs": 114
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 58
+					"sumMs": 81
 				}
 			}
 		},
 		"app:ai_gateway": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 83,
+				"ms": 92,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 113,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -5149,6 +5143,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 83,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 92,
 					"error": null
 				}
 			],
@@ -5688,27 +5688,21 @@
 					"sumMs": 370
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 293
+					"sumMs": 385
 				}
 			}
 		},
 		"app:billing": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 62,
+				"ms": 59,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 51,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -6061,6 +6055,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 62,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 59,
 					"error": null
 				}
 			],
@@ -6600,27 +6600,21 @@
 					"sumMs": 279
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 172
+					"sumMs": 231
 				}
 			}
 		},
 		"app:email": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 54,
+				"ms": 62,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 72,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -6973,6 +6967,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 54,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 62,
 					"error": null
 				}
 			],
@@ -7512,31 +7512,23 @@
 					"sumMs": 223
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 184
+					"sumMs": 246
 				}
 			}
 		},
 		"web": {
 			"lastCheck": {
-				"t": 1797966439876,
+				"t": 1797983314879,
 				"ok": true,
 				"status": 200,
-				"ms": 217,
+				"ms": 434,
 				"error": null,
 				"h": "ok"
 			},
 			"recent": [
-				{
-					"t": 1792334870378,
-					"ok": true,
-					"status": 200,
-					"ms": 315,
-					"error": null,
-					"h": "ok"
-				},
 				{
 					"t": 1792344919700,
 					"ok": true,
@@ -9448,6 +9440,14 @@
 					"ms": 217,
 					"error": null,
 					"h": "ok"
+				},
+				{
+					"t": 1797983314879,
+					"ok": true,
+					"status": 200,
+					"ms": 434,
+					"error": null,
+					"h": "ok"
 				}
 			],
 			"daily": {
@@ -9986,27 +9986,21 @@
 					"sumMs": 1600
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 1158
+					"sumMs": 1592
 				}
 			}
 		},
 		"web:email": {
 			"lastCheck": {
-				"t": 1797966438653,
+				"t": 1797983313203,
 				"ok": true,
-				"ms": 59,
+				"ms": 100,
 				"error": null
 			},
 			"recent": [
-				{
-					"t": 1796028927973,
-					"ok": true,
-					"ms": 62,
-					"error": null
-				},
 				{
 					"t": 1796076621225,
 					"ok": true,
@@ -10359,6 +10353,12 @@
 					"t": 1797966438653,
 					"ok": true,
 					"ms": 59,
+					"error": null
+				},
+				{
+					"t": 1797983313203,
+					"ok": true,
+					"ms": 100,
 					"error": null
 				}
 			],
@@ -10898,10 +10898,10 @@
 					"sumMs": 258
 				},
 				"2026-12-22": {
-					"up": 3,
-					"total": 3,
+					"up": 4,
+					"total": 4,
 					"degraded": 0,
-					"sumMs": 193
+					"sumMs": 293
 				}
 			}
 		}
