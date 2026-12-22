@@ -91,3 +91,25 @@ export async function getPost(slug: string): Promise<Post | null> {
 		return null;
 	}
 }
+
+/** Posts sharing the most keywords, weighting rare keywords higher; ties go to the newest. */
+export async function getRelatedPosts(post: PostMeta, limit = 4): Promise<PostMeta[]> {
+	const posts = (await getAllPosts()).filter((p) => !p.has_benchmarks);
+	const frequency = new Map<string, number>();
+	for (const keyword of posts.flatMap((p) => p.keywords)) {
+		frequency.set(keyword, (frequency.get(keyword) ?? 0) + 1);
+	}
+
+	return posts
+		.filter((p) => p.slug !== post.slug)
+		.map((p) => ({
+			post: p,
+			score: p.keywords
+				.filter((k) => post.keywords.includes(k))
+				.reduce((sum, k) => sum + 1 / (frequency.get(k) ?? 1), 0)
+		}))
+		.filter(({ score }) => score > 0)
+		.sort((a, b) => b.score - a.score)
+		.slice(0, limit)
+		.map(({ post }) => post);
+}
