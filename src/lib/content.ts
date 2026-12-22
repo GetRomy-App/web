@@ -12,10 +12,36 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-result title and description; the on-page title and excerpt are separate. */
+	seo_title: string;
+	seo_description: string;
+	keywords: string[];
 }
 
 export interface Post extends PostMeta {
 	content: string;
+}
+
+function toMeta(slug: string, data: Record<string, unknown>): PostMeta {
+	const title = String(data.title ?? slug);
+	const excerpt = String(data.excerpt ?? '');
+	return {
+		slug,
+		title,
+		date: String(data.date ?? ''),
+		excerpt,
+		tag: String(data.tag ?? ''),
+		has_benchmarks: Boolean(data.has_benchmarks ?? false),
+		// `||`, not `??`: the CMS saves an untouched field as an empty string.
+		seo_title: String(data.seo_title || title),
+		seo_description: String(data.seo_description || excerpt),
+		keywords: Array.isArray(data.keywords) ? data.keywords.map(String) : []
+	};
+}
+
+/** Root-relative URL of a post. Benchmark posts live under /labs. */
+export function postPath(post: PostMeta): string {
+	return post.has_benchmarks ? `/labs/blog/${post.slug}` : `/blog/${post.slug}`;
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +61,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -58,16 +77,14 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const { data, content: markdocSource } = matter(raw);
 
 		const ast = Markdoc.parse(markdocSource);
+		// The page template renders the title as the h1, so drop the copy that opens each body.
+		const [first] = ast.children;
+		if (first?.type === 'heading' && first.attributes.level === 1) ast.children.shift();
 		const transformed = Markdoc.transform(ast);
 		const html = Markdoc.renderers.html(transformed);
 
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
+			...toMeta(slug, data),
 			content: html
 		};
 	} catch {

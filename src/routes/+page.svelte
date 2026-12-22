@@ -4,6 +4,8 @@
 	import { gsap, ScrollTrigger } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { softwareLd, websiteLd } from '$lib/seo';
 	import Hero from '$lib/components/landing/Hero.svelte';
 	import Story from '$lib/components/landing/Story.svelte';
 	import Features from '$lib/components/landing/Features.svelte';
@@ -41,6 +43,25 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy: AI Prospect Research & Donor Intelligence for Nonprofits"
+	description="Rōmy helps small nonprofits find new major donors with AI prospect research, wealth indicators and giving history, at a fraction of the cost of existing tools."
+	path="/"
+	keywords={[
+		'donor intelligence',
+		'AI prospect research',
+		'prospect research tool',
+		'wealth screening for nonprofits',
+		'major donor prospecting',
+		'donor research software',
+		'small nonprofit fundraising software',
+		'DonorSearch alternative',
+		'iWave alternative',
+		'WealthEngine alternative'
+	]}
+	jsonLd={[websiteLd, softwareLd]}
+/>
 
 <Footer bind:footerText />
 

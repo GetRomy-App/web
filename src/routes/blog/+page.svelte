@@ -4,12 +4,18 @@
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { breadcrumbLd, collectionLd } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
 
 	let { data } = $props();
+
+	const title = 'Nonprofit Fundraising Blog: Major Gifts & Donor Research | Rōmy';
+	const description =
+		'Essays and research on major gifts, donor stewardship, planned giving, prospect research and AI for nonprofits, written for small fundraising teams.';
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -100,22 +106,31 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	{title}
+	{description}
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'major gift fundraising',
+		'prospect research',
+		'donor stewardship',
+		'planned giving',
+		'AI for nonprofits'
+	]}
+	jsonLd={[
+		collectionLd(
+			title,
+			description,
+			'/blog',
+			data.posts.map((p) => ({ title: p.title, path: `/blog/${p.slug}` }))
+		),
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -173,11 +188,11 @@
 								{formatDate(post.date)}
 							</span>
 						</div>
-						<h3
+						<h2
 							class="text-foreground text-xl font-medium tracking-tight md:text-2xl group-hover:text-blue-700 transition-colors"
 						>
 							{post.title}
-						</h3>
+						</h2>
 						<p class="text-gray-alpha-600 max-w-2xl text-base leading-relaxed text-pretty">
 							{post.excerpt}
 						</p>

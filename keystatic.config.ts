@@ -22,6 +22,19 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'Search title',
+					description: 'Title shown in search results, ideally under 60 characters.'
+				}),
+				seo_description: fields.text({
+					label: 'Search description',
+					description: 'Shown in search results, 110 to 160 characters.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Keywords (primary first)',
+					itemLabel: (props) => props.value
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

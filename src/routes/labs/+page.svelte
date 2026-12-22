@@ -4,6 +4,8 @@
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { breadcrumbLd, collectionLd } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
@@ -11,6 +13,10 @@
 	import { contactModal } from '$lib/stores/contact.svelte';
 
 	let { data } = $props();
+
+	const title = 'AI Benchmarks for Nonprofit Fundraising: PIF-Bench | Rōmy Labs';
+	const description =
+		'PIF-Bench v2: 25 development-office tasks, 331 blind-graded checks. On real prospects Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%.';
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -223,22 +229,33 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Rōmy Labs — PIF-Bench v2: AI Benchmarks for Nonprofit Development Work</title>
-	<meta
-		name="description"
-		content="PIF-Bench v2 grades AI systems on 25 real development-office tasks with 331 pass/fail checks written before any system ran, graded blind. On real prospects, no product met every check; Claude.ai met 83%, Rōmy 74%, Gemini 67%, ChatGPT 60%."
-	/>
-	<meta
-		name="keywords"
-		content="donor research benchmark, AI prospect research comparison, nonprofit fundraising AI, PIF-Bench, rubric-graded benchmark, gift compliance AI, ChatGPT vs Rōmy, prospect research tool"
-	/>
-	<meta property="og:title" content="Rōmy Labs — PIF-Bench v2" />
-	<meta property="og:description" content="An open, rubric-graded benchmark of AI on nonprofit development work. Live track: Claude.ai 83%, Rōmy 74%, Gemini 67%, ChatGPT 60% of checks met." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/labs" />
-	<link rel="canonical" href="https://getromy.app/labs" />
-</svelte:head>
+<Seo
+	{title}
+	{description}
+	path="/labs"
+	keywords={[
+		'AI prospect research comparison',
+		'donor research benchmark',
+		'nonprofit fundraising AI',
+		'PIF-Bench',
+		'rubric-graded benchmark',
+		'gift compliance AI',
+		'ChatGPT vs Rōmy',
+		'prospect research tool'
+	]}
+	jsonLd={[
+		collectionLd(
+			title,
+			description,
+			'/labs',
+			data.posts.map((p) => ({ title: p.title, path: `/labs/blog/${p.slug}` }))
+		),
+		breadcrumbLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
