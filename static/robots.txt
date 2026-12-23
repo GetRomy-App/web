@@ -1,4 +1,5 @@
+# Search engines and AI assistants are welcome to crawl and cite this site.
 User-agent: *
 Allow: /
 
-Sitemap: https://getromy.app/sitemap.xml
+Sitemap: https://www.getromy.app/sitemap.xml

@@ -4,6 +4,8 @@
 	import { gsap } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { breadcrumbSchema } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 
 	let { data } = $props();
@@ -68,18 +70,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Legal — Rōmy</title>
-	<meta name="title" content="Legal — Rōmy" />
-	<meta
-		name="description"
-		content="Privacy policy, terms, sub-processors, and other legal documents for Rōmy by GetRomy LLC."
-	/>
-	<meta name="robots" content="index, follow" />
-	<link rel="canonical" href="https://getromy.app/legal" />
-	<meta property="og:title" content="Legal — Rōmy" />
-	<meta property="og:url" content="https://getromy.app/legal" />
-</svelte:head>
+<Seo
+	title="Legal — Rōmy"
+	description="Privacy policy, terms, sub-processors, and other legal documents for Rōmy by GetRomy LLC."
+	path="/legal"
+	schema={[
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Legal', path: '/legal' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

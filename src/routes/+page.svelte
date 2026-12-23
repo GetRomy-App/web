@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { gsap, ScrollTrigger } from '$lib/gsap';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { HOME_DESCRIPTION, HOME_TITLE, softwareSchema } from '$lib/seo';
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Hero from '$lib/components/landing/Hero.svelte';
 	import Story from '$lib/components/landing/Story.svelte';
@@ -41,6 +43,24 @@
 		);
 	});
 </script>
+
+<Seo
+	title={HOME_TITLE}
+	description={HOME_DESCRIPTION}
+	path="/"
+	keywords={[
+		'prospect research software',
+		'donor intelligence platform',
+		'AI prospect research',
+		'wealth screening for nonprofits',
+		'find major donors',
+		'donor research tool',
+		'major gift prospecting',
+		'giving history search',
+		'fundraising software for small nonprofits'
+	]}
+	schema={[softwareSchema]}
+/>
 
 <Footer bind:footerText />
 

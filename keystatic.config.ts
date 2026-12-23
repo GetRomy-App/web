@@ -22,6 +22,32 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				topic: fields.select({
+					label: 'Topic cluster (related posts, llms.txt)',
+					options: [
+						{ label: 'AI & donor intelligence', value: 'ai' },
+						{ label: 'Prospect research', value: 'prospecting' },
+						{ label: 'Major gifts', value: 'major-gifts' },
+						{ label: 'Planned giving', value: 'planned-giving' },
+						{ label: 'Stewardship', value: 'stewardship' },
+						{ label: 'Retention', value: 'retention' },
+						{ label: 'Next-generation donors', value: 'next-gen' },
+						{ label: 'Donor data', value: 'data' },
+						{ label: 'Events', value: 'events' },
+						{ label: 'Boards', value: 'board' },
+						{ label: 'Careers & teams', value: 'career' }
+					],
+					defaultValue: 'prospecting'
+				}),
+				seo_title: fields.text({ label: 'Search title (max 53 characters)' }),
+				seo_description: fields.text({
+					label: 'Search description (110–160 characters)',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Keywords',
+					itemLabel: (props) => props.value
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

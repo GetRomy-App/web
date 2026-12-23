@@ -4,6 +4,8 @@
 	import { gsap } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { breadcrumbSchema } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 
 	let mainContent: HTMLElement;
@@ -96,18 +98,17 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Privacy rights request — Rōmy</title>
-	<meta name="title" content="Privacy rights request — Rōmy" />
-	<meta
-		name="description"
-		content="Submit a request to access, erase, correct, or object to processing of your personal data held by Rōmy (GetRomy LLC)."
-	/>
-	<meta name="robots" content="index, follow" />
-	<link rel="canonical" href="https://getromy.app/privacy/request" />
-	<meta property="og:title" content="Privacy rights request — Rōmy" />
-	<meta property="og:url" content="https://getromy.app/privacy/request" />
-</svelte:head>
+<Seo
+	title="Privacy rights request — Rōmy"
+	description="Submit a request to access, erase, correct, or object to processing of your personal data held by Rōmy (GetRomy LLC)."
+	path="/privacy/request"
+	schema={[
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Privacy rights request', path: '/privacy/request' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
