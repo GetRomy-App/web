@@ -1,5 +1,2 @@
-import type { PageLoad } from './$types';
-
-export const load: PageLoad = async () => {
-	return {};
-};
+// Static marketing page: serve it as HTML from the edge.
+export const prerender = true;

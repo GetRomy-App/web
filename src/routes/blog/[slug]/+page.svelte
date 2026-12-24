@@ -1,6 +1,9 @@
 <script lang="ts">
 	import '../../../app.css';
 	import { onMount } from 'svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { articleSchema, breadcrumbSchema, postPath } from '$lib/seo';
+	import RelatedPosts from '$lib/components/blog/RelatedPosts.svelte';
 	import { gsap, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
@@ -125,18 +128,21 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.seo_title} | Rōmy"
+	socialTitle={data.post.title}
+	description={data.post.seo_description}
+	path={postPath(data.post)}
+	keywords={data.post.keywords}
+	article={{ published: data.post.date, section: data.post.tag }}
+	schema={[
+		articleSchema(data.post, data.post.word_count),
+		breadcrumbSchema([
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path: postPath(data.post) }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -165,7 +171,7 @@
 						{data.post.tag}
 					</span>
 					<span class="text-gray-alpha-400 text-xs">
-						{formatDate(data.post.date)}
+						<time datetime={data.post.date}>{formatDate(data.post.date)}</time>
 					</span>
 				</div>
 
@@ -269,6 +275,8 @@
 					</div>
 				</div>
 			{/if}
+
+			<RelatedPosts posts={data.related} />
 
 			<!-- Back link -->
 			<div class="px-4 md:px-8 pb-16 border-gray-alpha-100 border-t pt-8 max-w-3xl mx-auto">

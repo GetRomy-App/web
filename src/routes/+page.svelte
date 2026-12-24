@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { PRODUCT_DESCRIPTION, softwareSchema } from '$lib/seo';
 	import { gsap, ScrollTrigger } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
@@ -41,6 +43,21 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy — AI Prospect Research & Donor Intelligence for Nonprofits"
+	description={PRODUCT_DESCRIPTION}
+	path="/"
+	keywords={[
+		'prospect research tool',
+		'donor intelligence',
+		'AI donor research',
+		'wealth screening for small nonprofits',
+		'major donor prospecting',
+		'nonprofit fundraising software'
+	]}
+	schema={[softwareSchema()]}
+/>
 
 <Footer bind:footerText />
 
