@@ -4,12 +4,29 @@
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { ORG_ID, absoluteUrl, breadcrumbSchema } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import { contactModal } from '$lib/stores/contact.svelte';
 
 	let { data } = $props();
+
+	const blogSchema = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'Blog',
+		'@id': `${absoluteUrl('/blog')}#blog`,
+		name: 'Rōmy Blog',
+		url: absoluteUrl('/blog'),
+		publisher: { '@id': ORG_ID },
+		blogPost: data.posts.map((post) => ({
+			'@type': 'BlogPosting',
+			headline: post.title,
+			url: absoluteUrl(`/blog/${post.slug}`),
+			datePublished: post.date
+		}))
+	});
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -100,22 +117,27 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Nonprofit Fundraising Blog: Major Gifts & Donor Research | Rōmy"
+	socialTitle="Rōmy Blog — Major Gifts, Stewardship & Donor Research"
+	description="Practical writing for nonprofit fundraisers on major gifts, donor stewardship, planned giving, prospect research and AI, from the team behind Rōmy."
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'major gift fundraising',
+		'donor stewardship',
+		'prospect research',
+		'planned giving',
+		'AI for nonprofits'
+	]}
+	jsonLd={[
+		blogSchema,
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

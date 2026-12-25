@@ -4,10 +4,14 @@
 	import { gsap, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { articleSchema, brandTitle, breadcrumbSchema } from '$lib/seo';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/blog/${data.post.slug}`);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +129,22 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title={brandTitle(data.post.seo_title)}
+	socialTitle={data.post.title}
+	description={data.post.seo_description}
+	{path}
+	keywords={data.post.keywords}
+	article={{ publishedTime: data.post.date, section: data.post.tag }}
+	jsonLd={[
+		articleSchema(data.post, path),
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

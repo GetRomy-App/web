@@ -1,3 +1,4 @@
+import type { Dirent } from 'fs';
 import fs from 'fs/promises';
 import path from 'path';
 import matter from 'gray-matter';
@@ -12,14 +13,33 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search metadata. Never shown on the page; falls back to title and excerpt. */
+	seo_title: string;
+	seo_description: string;
+	keywords: string[];
 }
 
 export interface Post extends PostMeta {
 	content: string;
 }
 
+/** Cut to search-snippet length on a word boundary. */
+function snippet(text: string, max = 155): string {
+	const plain = text.replace(/\*/g, '').trim();
+	if (plain.length <= max) return plain;
+	return `${plain.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+function seoFields(data: Record<string, any>, slug: string) {
+	return {
+		seo_title: data.seo_title || data.title || slug,
+		seo_description: data.seo_description || snippet(data.excerpt ?? ''),
+		keywords: Array.isArray(data.keywords) ? data.keywords : []
+	};
+}
+
 export async function getAllPosts(): Promise<PostMeta[]> {
-	let entries: Awaited<ReturnType<typeof fs.readdir>>;
+	let entries: Dirent[];
 	try {
 		entries = await fs.readdir(CONTENT_DIR, { withFileTypes: true });
 	} catch {
@@ -41,7 +61,8 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 				date: data.date ?? '',
 				excerpt: data.excerpt ?? '',
 				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
+				has_benchmarks: data.has_benchmarks ?? false,
+				...seoFields(data, entry.name)
 			});
 		} catch {
 			// skip entries without index.mdoc
@@ -59,7 +80,10 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 		const ast = Markdoc.parse(markdocSource);
 		const transformed = Markdoc.transform(ast);
-		const html = Markdoc.renderers.html(transformed);
+		// The page header already renders the title as its h1; drop the body's hidden duplicate.
+		const html = Markdoc.renderers
+			.html(transformed)
+			.replace(/^<article><h1>[\s\S]*?<\/h1>/, '<article>');
 
 		return {
 			slug,
@@ -68,6 +92,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 			excerpt: data.excerpt ?? '',
 			tag: data.tag ?? '',
 			has_benchmarks: data.has_benchmarks ?? false,
+			...seoFields(data, slug),
 			content: html
 		};
 	} catch {

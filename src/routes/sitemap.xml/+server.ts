@@ -2,10 +2,9 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getAllPosts } from '$lib/content';
 import { getAllLegalPages } from '$lib/legal';
+import { absoluteUrl, xmlEscape } from '$lib/seo';
 
 export const prerender = true;
-
-const SITE = 'https://getromy.app';
 
 interface Entry {
 	path: string;
@@ -48,15 +47,6 @@ async function statusLastmod(): Promise<string | undefined> {
 	} catch {
 		return undefined;
 	}
-}
-
-function xmlEscape(value: string): string {
-	return value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&apos;');
 }
 
 export async function GET() {
@@ -129,7 +119,7 @@ ${entries
 	.map((entry) =>
 		[
 			'\t<url>',
-			`\t\t<loc>${xmlEscape(SITE + entry.path)}</loc>`,
+			`\t\t<loc>${xmlEscape(absoluteUrl(entry.path))}</loc>`,
 			entry.lastmod ? `\t\t<lastmod>${entry.lastmod}</lastmod>` : null,
 			`\t\t<changefreq>${entry.changefreq}</changefreq>`,
 			`\t\t<priority>${entry.priority}</priority>`,
