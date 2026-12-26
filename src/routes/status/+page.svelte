@@ -5,6 +5,8 @@
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { breadcrumbLd } from '$lib/seo';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Grid from '$lib/components/ui/Grid.svelte';
 	import ServiceRow from '$lib/components/status/ServiceRow.svelte';
@@ -130,20 +132,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Status — Rōmy</title>
-	<meta name="title" content="Status — Rōmy" />
-	<meta
-		name="description"
-		content="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
-	/>
-	<meta name="robots" content="index, follow" />
-	<meta property="og:title" content="Status — Rōmy" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/status" />
-	<meta property="og:description" content="Live operational status and uptime history for Rōmy." />
-	<link rel="canonical" href="https://getromy.app/status" />
-</svelte:head>
+<Seo
+	title="System Status & Uptime | Rōmy"
+	description="Live operational status and uptime history for Rōmy — the donor-intelligence app at intel.getromy.app and getromy.app."
+	path="/status"
+	jsonLd={[breadcrumbLd([{ name: 'Status', path: '/status' }])]}
+/>
 
 <Footer bind:footerText />
 

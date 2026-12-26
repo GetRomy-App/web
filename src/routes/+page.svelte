@@ -9,6 +9,8 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { HOME_DESCRIPTION, softwareLd } from '$lib/seo';
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +43,25 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Rōmy: AI Prospect Research & Donor Intelligence for Nonprofits"
+	description={HOME_DESCRIPTION}
+	path="/"
+	keywords={[
+		'donor intelligence',
+		'AI prospect research',
+		'prospect research tool',
+		'wealth screening for nonprofits',
+		'find major donors',
+		'donor research software',
+		'small nonprofit fundraising',
+		'DonorSearch alternative',
+		'iWave alternative',
+		'WealthEngine alternative'
+	]}
+	jsonLd={[softwareLd]}
+/>
 
 <Footer bind:footerText />
 

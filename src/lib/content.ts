@@ -12,10 +12,31 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-only copy: used in <title>, meta tags and structured data, never shown on the page. */
+	seo_title: string;
+	seo_description: string;
+	keywords: string[];
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	wordCount: number;
+}
+
+function toMeta(slug: string, data: ReturnType<typeof matter>['data']): PostMeta {
+	const title = data.title ?? slug;
+	const excerpt = data.excerpt ?? '';
+	return {
+		slug,
+		title,
+		date: data.date ?? '',
+		excerpt,
+		tag: data.tag ?? '',
+		has_benchmarks: data.has_benchmarks ?? false,
+		seo_title: data.seo_title || title,
+		seo_description: data.seo_description || excerpt,
+		keywords: data.keywords ?? []
+	};
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +56,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -59,15 +73,15 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 		const ast = Markdoc.parse(markdocSource);
 		const transformed = Markdoc.transform(ast);
-		const html = Markdoc.renderers.html(transformed);
+		// Each post opens with its title as a heading, which the page already renders as its <h1>
+		// (and used to hide with CSS). Drop it so the document has a single <h1>.
+		const html = Markdoc.renderers
+			.html(transformed)
+			.replace(/^(<article>)?\s*<h1[^>]*>[\s\S]*?<\/h1>/, '$1');
 
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
+			...toMeta(slug, data),
+			wordCount: markdocSource.trim().split(/\s+/).length,
 			content: html
 		};
 	} catch {

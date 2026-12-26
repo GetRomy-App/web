@@ -12,6 +12,20 @@ export default config({
 				title: fields.slug({ name: { label: 'Title' } }),
 				date: fields.date({ label: 'Date', validation: { isRequired: true } }),
 				excerpt: fields.text({ label: 'Excerpt', multiline: true }),
+				seo_title: fields.text({
+					label: 'Search title',
+					description:
+						'Shown in Google, not on the page. Lead with the search phrase; 56 characters max.'
+				}),
+				seo_description: fields.text({
+					label: 'Search description',
+					description: 'Shown in Google, not on the page. 110 to 160 characters.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Search keywords',
+					itemLabel: (props) => props.value
+				}),
 				tag: fields.select({
 					label: 'Tag',
 					options: [
