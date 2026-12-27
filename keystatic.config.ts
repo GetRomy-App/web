@@ -22,6 +22,19 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'Search title',
+					description: 'Shown in Google instead of the title. 60 characters or fewer.'
+				}),
+				seo_description: fields.text({
+					label: 'Search description',
+					description: 'Shown in Google instead of the excerpt. 110-160 characters.',
+					multiline: true
+				}),
+				keywords: fields.text({
+					label: 'Keywords',
+					description: 'Comma-separated search phrases for this post.'
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

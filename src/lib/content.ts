@@ -12,10 +12,33 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-result title; falls back to the post title. Never shown on the page. */
+	seo_title: string;
+	/** Search-result description; falls back to the excerpt. */
+	seo_description: string;
+	/** Comma-separated search phrases. */
+	keywords: string;
 }
 
 export interface Post extends PostMeta {
 	content: string;
+	word_count: number;
+}
+
+function toMeta(slug: string, data: Partial<PostMeta>): PostMeta {
+	const title = data.title ?? slug;
+	const excerpt = data.excerpt ?? '';
+	return {
+		slug,
+		title,
+		date: data.date ?? '',
+		excerpt,
+		tag: data.tag ?? '',
+		has_benchmarks: data.has_benchmarks ?? false,
+		seo_title: data.seo_title || `${title} | Rōmy`,
+		seo_description: data.seo_description || excerpt,
+		keywords: data.keywords ?? ''
+	};
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -35,14 +58,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -57,18 +73,18 @@ export async function getPost(slug: string): Promise<Post | null> {
 		const raw = await fs.readFile(filePath, 'utf-8');
 		const { data, content: markdocSource } = matter(raw);
 
-		const ast = Markdoc.parse(markdocSource);
+		// The page header already renders the title as the <h1>, so drop the body's leading one
+		// (previously hidden with CSS) rather than shipping two per page.
+		const source = markdocSource.replace(/^\s*# [^\n]*\n/, '');
+
+		const ast = Markdoc.parse(source);
 		const transformed = Markdoc.transform(ast);
 		const html = Markdoc.renderers.html(transformed);
 
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
-			content: html
+			...toMeta(slug, data),
+			content: html,
+			word_count: source.split(/\s+/).filter(Boolean).length
 		};
 	} catch {
 		return null;

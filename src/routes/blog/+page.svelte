@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
 
+	import Seo from '$lib/components/Seo.svelte';
+	import { postListJsonLd } from '$lib/seo';
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -100,22 +102,13 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title="Nonprofit Fundraising & Donor Research Blog | Rōmy"
+	description="Practical writing on major gift fundraising, donor prospect research, stewardship, planned giving, and AI for nonprofits, from the team behind Rōmy."
+	keywords="nonprofit fundraising blog, major gift fundraising, donor prospect research, donor stewardship, planned giving, donor retention, AI for nonprofits"
+	path="/blog"
+	jsonLd={postListJsonLd('Blog', '/blog', data.posts)}
+/>
 
 <Footer bind:footerText />
 
