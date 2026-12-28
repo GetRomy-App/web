@@ -89,3 +89,44 @@ export async function getPost(slug: string): Promise<Post | null> {
 		return null;
 	}
 }
+
+const GENERIC_TERMS = new Set(
+	'a an and are as at do does for from how in is it not of on or the to what when who why with your donor fundraising nonprofit major gift giving call say after ask'.split(
+		' '
+	)
+);
+
+/** Single words plus whole keyword phrases, so sharing "planned giving" beats sharing "planned". */
+function terms(post: PostMeta): Set<string> {
+	const singular = (word: string) => (word.length > 3 ? word.replace(/s$/, '') : word);
+	const phrases = post.keywords.map((k) => k.toLowerCase().split(/[^a-z0-9]+/).map(singular));
+	const words = phrases.flat().filter((w) => w && !GENERIC_TERMS.has(w));
+	const pairs = phrases.flatMap((p) => p.slice(1).map((word, i) => `${p[i]} ${word}`));
+	return new Set([...words, ...pairs]);
+}
+
+/** Posts sharing the most distinctive search terms with `slug`; rare terms count for more. */
+export function relatedPosts(slug: string, posts: PostMeta[], limit = 3): PostMeta[] {
+	const index = posts.map((post) => ({ post, terms: terms(post) }));
+	const current = index.find((entry) => entry.post.slug === slug);
+	if (!current) return [];
+
+	const frequency = new Map<string, number>();
+	for (const entry of index) {
+		for (const term of entry.terms) frequency.set(term, (frequency.get(term) ?? 0) + 1);
+	}
+
+	return index
+		.filter((entry) => entry !== current)
+		.map((entry) => {
+			let score = 0;
+			for (const term of entry.terms) {
+				if (current.terms.has(term)) score += Math.log(posts.length / frequency.get(term)!);
+			}
+			// Normalise so posts with long keyword lists don't win everywhere.
+			return { post: entry.post, score: score / Math.sqrt(entry.terms.size) };
+		})
+		.sort((a, b) => b.score - a.score)
+		.slice(0, limit)
+		.map((entry) => entry.post);
+}

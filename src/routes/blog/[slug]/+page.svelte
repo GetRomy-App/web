@@ -278,6 +278,29 @@
 				</div>
 			{/if}
 
+			{#if data.related.length}
+				<nav
+					aria-labelledby="related-heading"
+					class="px-4 md:px-8 py-10 border-gray-alpha-100 border-t max-w-3xl mx-auto"
+				>
+					<h2 id="related-heading" class="text-foreground text-lg font-medium tracking-tight mb-4">
+						Related posts
+					</h2>
+					<ul class="flex flex-col gap-3">
+						{#each data.related as related}
+							<li>
+								<a
+									href="/blog/{related.slug}"
+									class="text-gray-alpha-600 hover:text-blue-700 text-base font-medium transition-colors no-underline"
+								>
+									{related.title}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+			{/if}
+
 			<!-- Back link -->
 			<div class="px-4 md:px-8 pb-16 border-gray-alpha-100 border-t pt-8 max-w-3xl mx-auto">
 				<a
