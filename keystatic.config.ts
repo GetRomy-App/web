@@ -12,6 +12,19 @@ export default config({
 				title: fields.slug({ name: { label: 'Title' } }),
 				date: fields.date({ label: 'Date', validation: { isRequired: true } }),
 				excerpt: fields.text({ label: 'Excerpt', multiline: true }),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'What people would search for. Aim for 56 characters or fewer.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Search-result snippet. Aim for 110 to 160 characters.',
+					multiline: true
+				}),
+				keywords: fields.array(fields.text({ label: 'Keyword' }), {
+					label: 'Keywords',
+					itemLabel: (props) => props.value
+				}),
 				tag: fields.select({
 					label: 'Tag',
 					options: [

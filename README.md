@@ -52,3 +52,15 @@ affected: [app]                   # service ids (app, web) or checks (app:databa
   into Incident history.
 
 More detail: [`content/status/README.md`](content/status/README.md).
+
+## SEO
+
+- Page-level tags come from `src/lib/components/seo/Seo.svelte`. Each page renders
+  it once. Never put a title, description, canonical or `og:` tag in
+  `+layout.svelte`: Svelte doesn't de-duplicate them.
+- The canonical domain is set once in `src/lib/seo.ts`. It has to match the host
+  that serves the site without redirecting.
+- Give every new post `seo_title` (56 characters or fewer), `seo_description`
+  (110 to 160) and `keywords` in its frontmatter. Target a phrase no other post
+  uses. If they're missing, the title and a shortened excerpt are used.
+- `/sitemap.xml`, `/rss.xml` and `/llms.txt` are generated from the posts.

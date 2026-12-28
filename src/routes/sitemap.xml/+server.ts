@@ -2,10 +2,9 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getAllPosts } from '$lib/content';
 import { getAllLegalPages } from '$lib/legal';
+import { absoluteUrl } from '$lib/seo';
 
 export const prerender = true;
-
-const SITE = 'https://getromy.app';
 
 interface Entry {
 	path: string;
@@ -129,7 +128,7 @@ ${entries
 	.map((entry) =>
 		[
 			'\t<url>',
-			`\t\t<loc>${xmlEscape(SITE + entry.path)}</loc>`,
+			`\t\t<loc>${xmlEscape(absoluteUrl(entry.path))}</loc>`,
 			entry.lastmod ? `\t\t<lastmod>${entry.lastmod}</lastmod>` : null,
 			`\t\t<changefreq>${entry.changefreq}</changefreq>`,
 			`\t\t<priority>${entry.priority}</priority>`,
