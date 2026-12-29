@@ -3,11 +3,16 @@
 	import { onMount } from 'svelte';
 	import { gsap, SplitText } from '$lib/gsap';
 
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import RelatedPosts from '$lib/components/seo/RelatedPosts.svelte';
+	import { articleSchema, breadcrumbSchema } from '$lib/seo';
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/blog/${data.post.slug}`);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -125,18 +130,22 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Blog</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.seo_title} | Rōmy"
+	socialTitle={data.post.title}
+	description={data.post.seo_description}
+	keywords={data.post.keywords}
+	{path}
+	article={{ published: data.post.date, section: data.post.tag }}
+	schema={[
+		articleSchema({ ...data.post, description: data.post.seo_description }, path),
+		breadcrumbSchema([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' },
+			{ name: data.post.title, path }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
@@ -269,6 +278,8 @@
 					</div>
 				</div>
 			{/if}
+
+			<RelatedPosts posts={data.related} />
 
 			<!-- Back link -->
 			<div class="px-4 md:px-8 pb-16 border-gray-alpha-100 border-t pt-8 max-w-3xl mx-auto">

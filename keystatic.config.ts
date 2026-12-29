@@ -22,6 +22,18 @@ export default config({
 					],
 					defaultValue: 'Engineering'
 				}),
+				seo_title: fields.text({
+					label: 'SEO title',
+					description: 'Search results only, about 50 characters. Falls back to the title.'
+				}),
+				seo_description: fields.text({
+					label: 'SEO description',
+					description: 'Search results only, up to 160 characters. Falls back to the excerpt.'
+				}),
+				keywords: fields.text({
+					label: 'Keywords',
+					description: 'Comma-separated search phrases. Also used to pick related posts.'
+				}),
 				content: fields.markdoc({ label: 'Content' })
 			}
 		}),

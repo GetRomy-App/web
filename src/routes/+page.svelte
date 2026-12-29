@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { gsap, ScrollTrigger } from '$lib/gsap';
 
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { softwareSchema } from '$lib/seo';
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Hero from '$lib/components/landing/Hero.svelte';
 	import Story from '$lib/components/landing/Story.svelte';
@@ -41,6 +43,15 @@
 		);
 	});
 </script>
+
+<Seo
+	title="AI Prospect Research & Donor Intelligence for Nonprofits | Rōmy"
+	socialTitle="Rōmy — Donor Intelligence for Small Nonprofits"
+	description="Rōmy helps small nonprofits find new major donors at a fraction of the cost. AI prospect research, wealth indicators, and giving history for small teams."
+	keywords="prospect research tool, donor intelligence, AI donor research, wealth screening for nonprofits, major donor prospecting, donor discovery platform, giving history, small nonprofit fundraising tools"
+	path="/"
+	schema={[softwareSchema]}
+/>
 
 <Footer bind:footerText />
 
