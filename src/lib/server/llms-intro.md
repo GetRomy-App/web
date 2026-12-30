@@ -12,7 +12,9 @@ Rōmy is a donor intelligence platform built for small nonprofit teams. It uses 
 
 ## Links
 
-- Website: https://getromy.app
+- Website: https://www.getromy.app
+- Blog: https://www.getromy.app/blog
+- Benchmarks (PIF-Bench): https://www.getromy.app/labs
 - Product: https://intel.getromy.app
 - Twitter: https://x.com/RomyFindsMoney
 - GitHub: https://github.com/GetRomy-App

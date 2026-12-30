@@ -12,6 +12,32 @@ export interface PostMeta {
 	excerpt: string;
 	tag: string;
 	has_benchmarks: boolean;
+	/** Search-result title and description. The on-page title and excerpt stay as written. */
+	seo_title: string;
+	seo_description: string;
+	keywords: string[];
+}
+
+function toMeta(slug: string, data: Record<string, unknown>): PostMeta {
+	const text = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+	const title = text(data.title, slug);
+	const excerpt = text(data.excerpt);
+	return {
+		slug,
+		title,
+		date: text(data.date),
+		excerpt,
+		tag: text(data.tag),
+		has_benchmarks: data.has_benchmarks === true,
+		seo_title: text(data.seo_title) || title,
+		seo_description: text(data.seo_description) || excerpt,
+		keywords: Array.isArray(data.keywords) ? data.keywords.map(String) : []
+	};
+}
+
+/** Benchmark posts live under /labs, everything else under /blog. */
+export function postPath(post: Pick<PostMeta, 'slug' | 'has_benchmarks'>): string {
+	return post.has_benchmarks ? `/labs/blog/${post.slug}` : `/blog/${post.slug}`;
 }
 
 export interface Post extends PostMeta {
@@ -35,14 +61,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 		try {
 			const raw = await fs.readFile(filePath, 'utf-8');
 			const { data } = matter(raw);
-			posts.push({
-				slug: entry.name,
-				title: data.title ?? entry.name,
-				date: data.date ?? '',
-				excerpt: data.excerpt ?? '',
-				tag: data.tag ?? '',
-				has_benchmarks: data.has_benchmarks ?? false
-			});
+			posts.push(toMeta(entry.name, data));
 		} catch {
 			// skip entries without index.mdoc
 		}
@@ -59,15 +78,14 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 		const ast = Markdoc.parse(markdocSource);
 		const transformed = Markdoc.transform(ast);
-		const html = Markdoc.renderers.html(transformed);
+		// Posts repeat their title as a leading "# Heading". The page template already renders the
+		// <h1> (and hid this copy with CSS), so drop it: one <h1> per page.
+		const html = Markdoc.renderers
+			.html(transformed)
+			.replace(/^<article><h1>.*?<\/h1>/s, '<article>');
 
 		return {
-			slug,
-			title: data.title ?? slug,
-			date: data.date ?? '',
-			excerpt: data.excerpt ?? '',
-			tag: data.tag ?? '',
-			has_benchmarks: data.has_benchmarks ?? false,
+			...toMeta(slug, data),
 			content: html
 		};
 	} catch {
