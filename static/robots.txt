@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://getromy.app/sitemap.xml
+Sitemap: https://www.getromy.app/sitemap.xml

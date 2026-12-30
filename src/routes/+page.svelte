@@ -9,6 +9,8 @@
 	import Features from '$lib/components/landing/Features.svelte';
 	import CTA from '$lib/components/landing/CTA.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
+	import Seo from '$lib/components/seo/Seo.svelte';
+	import { organizationSchema, softwareSchema, websiteSchema } from '$lib/seo';
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -41,6 +43,25 @@
 		);
 	});
 </script>
+
+<Seo
+	title="Prospect Research Software for Small Nonprofits | Rōmy"
+	socialTitle="Rōmy — Donor Intelligence for Small Nonprofits"
+	description="Find new major donors with AI prospect research, wealth indicators, and giving history. Donor intelligence at a price built for small nonprofit teams."
+	path="/"
+	keywords={[
+		'prospect research software',
+		'donor prospect research',
+		'nonprofit donor intelligence',
+		'wealth screening for nonprofits',
+		'AI prospect research',
+		'major donor prospecting',
+		'donor research tool',
+		'affordable wealth screening',
+		'small nonprofit fundraising software'
+	]}
+	schemas={[organizationSchema, websiteSchema, softwareSchema]}
+/>
 
 <Footer bind:footerText />
 
