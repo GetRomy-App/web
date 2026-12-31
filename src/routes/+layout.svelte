@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import Lenis from 'lenis';
 	import { gsap, ScrollTrigger, registerGsap } from '$lib/gsap';
 	import ContactModal from '$lib/components/ui/ContactModal.svelte';
@@ -40,6 +41,10 @@
 
 <svelte:head>
 	<!-- Site-wide tags only. Title, description, canonical and social tags come from <Seo>. -->
+	{#if page.error}
+		<title>{page.status === 404 ? 'Page not found' : 'Something went wrong'} — Rōmy</title>
+		<meta name="robots" content="noindex" />
+	{/if}
 	<meta name="author" content="GetRomy LLC" />
 	<meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)" />
 	<meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)" />

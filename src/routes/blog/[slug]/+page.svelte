@@ -6,6 +6,7 @@
 	import Navbar from '$lib/components/landing/Navbar.svelte';
 	import Footer from '$lib/components/landing/Footer.svelte';
 	import Seo from '$lib/components/seo/Seo.svelte';
+	import RelatedPosts from '$lib/components/seo/RelatedPosts.svelte';
 	import { breadcrumbSchema, postSchema } from '$lib/seo';
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
@@ -277,6 +278,8 @@
 					</div>
 				</div>
 			{/if}
+
+			<RelatedPosts posts={data.related} />
 
 			<!-- Back link -->
 			<div class="px-4 md:px-8 pb-16 border-gray-alpha-100 border-t pt-8 max-w-3xl mx-auto">
