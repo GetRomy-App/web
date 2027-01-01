@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../../../../app.css';
 	import { onMount } from 'svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { blogPosting, breadcrumbs, organization, website } from '$lib/seo';
 	import { gsap, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
@@ -8,6 +10,8 @@
 	import { PIF_HEADLINE, PIF_DIMENSIONS, EVAL_PROMPT, PIF_METHOD_NOTE, PIF_REPO, PIF_VERSION } from '$lib/benchmarks';
 
 	let { data } = $props();
+
+	const path = $derived(`/labs/blog/${data.post.slug}`);
 
 	let mainContent: HTMLElement;
 	let footerText: HTMLElement;
@@ -126,18 +130,32 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — Romy Labs</title>
-	<meta name="description" content={data.post.excerpt} />
-	<meta name="keywords" content="donor intelligence, nonprofit fundraising, prospect research, AI donor research, wealth screening, {data.post.tag.toLowerCase()}" />
-	<meta property="og:title" content={data.post.title} />
-	<meta property="og:description" content={data.post.excerpt} />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://getromy.app/labs/blog/{data.post.slug}" />
-	<meta property="article:published_time" content={data.post.date} />
-	<meta property="article:section" content={data.post.tag} />
-	<link rel="canonical" href="https://getromy.app/labs/blog/{data.post.slug}" />
-</svelte:head>
+<Seo
+	title="{data.post.seo_title} | Rōmy"
+	socialTitle={data.post.title}
+	description={data.post.seo_description}
+	{path}
+	keywords={data.post.keywords}
+	article={{ published: data.post.date, section: data.post.tag }}
+	jsonLd={[
+		organization(),
+		website(),
+		blogPosting({
+			path,
+			title: data.post.title,
+			description: data.post.seo_description,
+			date: data.post.date,
+			section: data.post.tag,
+			keywords: data.post.keywords,
+			wordCount: data.post.word_count
+		}),
+		breadcrumbs([
+			{ name: 'Home', path: '/' },
+			{ name: 'Labs', path: '/labs' },
+			{ name: data.post.title, path }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 

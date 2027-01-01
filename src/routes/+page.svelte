@@ -1,6 +1,14 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		DEFAULT_DESCRIPTION,
+		DEFAULT_TITLE,
+		organization,
+		softwareApplication,
+		website
+	} from '$lib/seo';
 	import { gsap, ScrollTrigger } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
@@ -41,6 +49,23 @@
 		);
 	});
 </script>
+
+<Seo
+	title={DEFAULT_TITLE}
+	description={DEFAULT_DESCRIPTION}
+	path="/"
+	keywords={[
+		'prospect research software',
+		'AI donor research',
+		'donor intelligence',
+		'wealth screening for nonprofits',
+		'prospect research tool',
+		'major donor prospecting',
+		'small nonprofit fundraising software',
+		'find major donors'
+	]}
+	jsonLd={[organization(), website(), softwareApplication()]}
+/>
 
 <Footer bind:footerText />
 

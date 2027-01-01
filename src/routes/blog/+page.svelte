@@ -1,6 +1,15 @@
 <script lang="ts">
 	import '../../app.css';
 	import { onMount } from 'svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import {
+		BLOG_DESCRIPTION,
+		BLOG_TITLE,
+		breadcrumbs,
+		collectionPage,
+		organization,
+		website
+	} from '$lib/seo';
 	import { gsap, ScrollTrigger, SplitText } from '$lib/gsap';
 
 	import Navbar from '$lib/components/landing/Navbar.svelte';
@@ -100,22 +109,33 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising</title>
-	<meta
-		name="description"
-		content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising, prospect research, and purpose-built AI."
-	/>
-	<meta
-		name="keywords"
-		content="nonprofit fundraising blog, donor intelligence, prospect research, AI for nonprofits, fundraising insights"
-	/>
-	<meta property="og:title" content="Romy Blog — Insights on AI Donor Research & Nonprofit Fundraising" />
-	<meta property="og:description" content="Technical deep-dives, research findings, and perspectives on nonprofit fundraising." />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://getromy.app/blog" />
-	<link rel="canonical" href="https://getromy.app/blog" />
-</svelte:head>
+<Seo
+	title={BLOG_TITLE}
+	description={BLOG_DESCRIPTION}
+	path="/blog"
+	keywords={[
+		'nonprofit fundraising blog',
+		'prospect research blog',
+		'major gift fundraising',
+		'donor stewardship',
+		'planned giving',
+		'AI for nonprofits'
+	]}
+	jsonLd={[
+		organization(),
+		website(),
+		collectionPage({
+			path: '/blog',
+			name: BLOG_TITLE,
+			description: BLOG_DESCRIPTION,
+			posts: data.posts.map((p) => ({ title: p.title, path: `/blog/${p.slug}` }))
+		}),
+		breadcrumbs([
+			{ name: 'Home', path: '/' },
+			{ name: 'Blog', path: '/blog' }
+		])
+	]}
+/>
 
 <Footer bind:footerText />
 
